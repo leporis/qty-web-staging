@@ -1,4 +1,45 @@
 ---
 layout: null
 ---
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>QTY 발행 시험</title><style>body{max-width:40em;margin:12vh auto;padding:1rem;font:1.2rem/1.6 system-ui;color:#183247}output{display:block;font-size:2rem}</style><main><h1>QTY 발행 시험</h1><p>가상 데이터 · 공개 시험 환경</p><output id="result">조회 중…</output></main><script type="module">const result=document.querySelector('output');try{const response=await fetch('./sample.json?rev={{ site.time | date: "%s" }}');if(!response.ok)throw Error();const sample=await response.json();if(sample.kind!=='synthetic'||!Number.isFinite(sample.value))throw Error();result.textContent=sample.label+' · '+sample.value;}catch{result.textContent='시험 자료 조회 실패';}</script></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="QTY Insight(큐티 인사이트)는 QTY Intelligence의 데이터 기반 종합 투자 분석 플랫폼입니다.">
+  <title>QTY Insight | 큐티 인사이트</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f7f6f0; color: #142e30; font: 18px/1.6 system-ui, sans-serif; word-break: keep-all }
+    .page { width: min(100% - 40px, 960px); margin: auto }
+    header, footer { padding: 20px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px }
+    header { border-bottom: 2px solid #193e40; align-items: baseline }
+    header strong { letter-spacing: -.04em; font-size: 1.4rem }
+    header span, footer { color: #455d5c }
+    main { padding: clamp(44px, 8vw, 94px) 0 44px }
+    h1 { margin: 0; font: 600 clamp(2.8rem, 9vw, 6rem)/1.05 Georgia, serif; letter-spacing: -.06em }
+    .description { margin: 18px 0 4px; font-weight: 650 }
+    .slogan { margin: 0; color: #455d5c }
+    section { margin-top: 44px; padding: 22px 24px; background: #e9efea; border-left: 4px solid #187164 }
+    h2 { margin: 0 0 8px; font-size: 1rem }
+    output { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; font-size: clamp(1.2rem, 3vw, 1.8rem) }
+    footer { border-top: 1px solid #a6b6ac; font-size: .94rem }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header><strong>QTY Insight</strong><span lang="en">Investment Intelligence Platform</span></header>
+    <main>
+      <h1 lang="en">QTY INSIGHT</h1>
+      <p class="description">데이터 기반 종합 투자 분석 플랫폼</p>
+      <p class="slogan">시장을 읽고, 기업을 발견하고, 근거로 판단하다.</p>
+      <section aria-labelledby="sample-heading">
+        <h2 id="sample-heading">공개 시험 환경 · 가상 데이터</h2>
+        <output id="result" aria-live="polite">조회 중…</output>
+      </section>
+    </main>
+    <footer lang="en"><span>QTY Insight by QTY Intelligence</span><span>Invest with Evidence</span></footer>
+  </div>
+  <script type="module">const result=document.querySelector('output');try{const response=await fetch('./sample.json?rev={{ site.time | date: "%s" }}');if(!response.ok)throw Error();const sample=await response.json();if(sample.kind!=='synthetic'||!Number.isFinite(sample.value))throw Error();result.textContent=sample.label+' · '+sample.value;}catch{result.textContent='시험 자료 조회 실패';}</script>
+</body>
+</html>
