@@ -1,14 +1,99 @@
-<!doctype html>
-<html class="light" lang="ko"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"surface-bright":"#ffffff","on-primary-fixed-variant":"#3f465c","on-secondary-container":"#ffffff","surface-variant":"#f1f5f9","tertiary-container":"#00174b","surface-container-highest":"#e2e8f0","surface-tint":"#565e74","surface-container":"#f8fafc","on-primary":"#ffffff","on-tertiary-fixed-variant":"#003ea8","on-surface":"#0f172a","background":"#f8fafc","secondary-fixed-dim":"#adc6ff","inverse-on-surface":"#eaf1ff","surface-container-high":"#f1f5f9","tertiary-fixed-dim":"#b4c5ff","on-tertiary":"#ffffff","surface":"#ffffff","on-error":"#ffffff","on-secondary-fixed-variant":"#93000b","surface-container-lowest":"#ffffff","on-background":"#0f172a","on-secondary":"#ffffff","on-primary-container":"#ffffff","on-surface-variant":"#64748b","secondary":"#2563eb","primary-fixed-dim":"#bec6e0","primary-fixed":"#dae2fd","outline":"#cbd5e1","on-tertiary-fixed":"#00174b","error-container":"#fee2e2","tertiary":"#0f766e","primary-container":"#ef4444","surface-dim":"#e2e8f0","primary":"#0f172a","inverse-surface":"#1e293b","on-secondary-fixed":"#410002","surface-container-low":"#ffffff","secondary-fixed":"#d8e2ff","error":"#ef4444","on-tertiary-container":"#497cff","secondary-container":"#2563eb","on-error-container":"#991b1b","inverse-primary":"#bec6e0","on-primary-fixed":"#131b2e","outline-variant":"#e2e8f0"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"gutter":"0.5rem","margin-desktop":"1.25rem","gutter-desktop":"0.75rem","space-xs":"0.25rem","space-lg":"1rem","space-md":"0.75rem","space-xl":"1.5rem","space-sm":"0.375rem","margin":"0.75rem"},"fontFamily":{"headline-md":["Inter"],"numeric-ticker-lg":["JetBrains Mono"],"body-md":["Inter"],"label-sm":["Inter"],"headline-xl":["Inter"],"body-lg":["Inter"],"headline-xl-mobile":["Inter"],"headline-lg":["Inter"],"numeric-data":["JetBrains Mono"],"body-sm":["Inter"],"label-md":["Inter"],"body-xs":["Inter"],"numeric-data-compact":["JetBrains Mono"]},"fontSize":{"headline-md":["18px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"numeric-ticker-lg":["22px",{"lineHeight":"28px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"label-sm":["10px",{"lineHeight":"12px","letterSpacing":"0.04em","fontWeight":"700"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"400"}],"headline-xl-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"numeric-data":["13px",{"lineHeight":"16px","letterSpacing":"-0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.005em","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"600"}],"body-xs":["11px",{"lineHeight":"14px","letterSpacing":"0.01em","fontWeight":"400"}],"numeric-data-compact":["11px",{"lineHeight":"14px","letterSpacing":"0em","fontWeight":"500"}]}}}}</script><title>QTY Insight · 가상계좌</title><link rel="stylesheet" href="workspace.css?rev=594eeb9"></head><body class="bg-background font-body-md text-body-md text-on-surface selection:bg-red-100 selection:text-red-700 antialiased"><header class="fixed top-0 w-full z-50 bg-white/95 backdrop-blur-md border-b border-outline-variant shadow-sm"><div class="qty-head"><b>QTY Insight</b><nav><a href="index.html">마켓 브리핑</a><a href="accounts.html">가상계좌 관리</a></nav><small>QTY 워크스페이스</small></div></header><aside class="fixed left-0 top-14 h-[calc(100vh-3.5rem)] w-60 bg-white border-r border-outline-variant z-40 flex flex-col justify-between p-space-sm shadow-[1px_0_4px_rgba(0,0,0,0.02)]"><h3>워크스페이스</h3><nav><a href="index.html">종합 시황 브리핑</a><a href="accounts.html">가상계좌 원장</a></nav><h3>원장 출처</h3><div id="side"></div><details><summary>스티치 원본 비교</summary><p>디자인 예시 화면</p><a href="reference-accounts.html">원본 HTML 열기</a></details></aside><div class="pl-60"><main class="relative pt-14 bg-slate-50 min-h-screen"><div class="flex flex-col w-full">
+<!DOCTYPE html><html data-pending class="light" lang="ko"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"surface-bright":"#ffffff","on-primary-fixed-variant":"#3f465c","on-secondary-container":"#ffffff","surface-variant":"#f1f5f9","tertiary-container":"#00174b","surface-container-highest":"#e2e8f0","surface-tint":"#565e74","surface-container":"#f8fafc","on-primary":"#ffffff","on-tertiary-fixed-variant":"#003ea8","on-surface":"#0f172a","background":"#f8fafc","secondary-fixed-dim":"#adc6ff","inverse-on-surface":"#eaf1ff","surface-container-high":"#f1f5f9","tertiary-fixed-dim":"#b4c5ff","on-tertiary":"#ffffff","surface":"#ffffff","on-error":"#ffffff","on-secondary-fixed-variant":"#93000b","surface-container-lowest":"#ffffff","on-background":"#0f172a","on-secondary":"#ffffff","on-primary-container":"#ffffff","on-surface-variant":"#64748b","secondary":"#2563eb","primary-fixed-dim":"#bec6e0","primary-fixed":"#dae2fd","outline":"#cbd5e1","on-tertiary-fixed":"#00174b","error-container":"#fee2e2","tertiary":"#0f766e","primary-container":"#ef4444","surface-dim":"#e2e8f0","primary":"#0f172a","inverse-surface":"#1e293b","on-secondary-fixed":"#410002","surface-container-low":"#ffffff","secondary-fixed":"#d8e2ff","error":"#ef4444","on-tertiary-container":"#497cff","secondary-container":"#2563eb","on-error-container":"#991b1b","inverse-primary":"#bec6e0","on-primary-fixed":"#131b2e","outline-variant":"#e2e8f0"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"gutter":"0.5rem","margin-desktop":"1.25rem","gutter-desktop":"0.75rem","space-xs":"0.25rem","space-lg":"1rem","space-md":"0.75rem","space-xl":"1.5rem","space-sm":"0.375rem","margin":"0.75rem"},"fontFamily":{"headline-md":["Inter"],"numeric-ticker-lg":["JetBrains Mono"],"body-md":["Inter"],"label-sm":["Inter"],"headline-xl":["Inter"],"body-lg":["Inter"],"headline-xl-mobile":["Inter"],"headline-lg":["Inter"],"numeric-data":["JetBrains Mono"],"body-sm":["Inter"],"label-md":["Inter"],"body-xs":["Inter"],"numeric-data-compact":["JetBrains Mono"]},"fontSize":{"headline-md":["18px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"numeric-ticker-lg":["22px",{"lineHeight":"28px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"label-sm":["10px",{"lineHeight":"12px","letterSpacing":"0.04em","fontWeight":"700"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"400"}],"headline-xl-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"numeric-data":["13px",{"lineHeight":"16px","letterSpacing":"-0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.005em","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"600"}],"body-xs":["11px",{"lineHeight":"14px","letterSpacing":"0.01em","fontWeight":"400"}],"numeric-data-compact":["11px",{"lineHeight":"14px","letterSpacing":"0em","fontWeight":"500"}]}}}}</script><title>QTY Insight</title><style>html[data-pending] body{visibility:hidden}@media(max-width:800px){aside{display:none!important}aside+div{padding-left:0!important}header nav{display:flex!important}header nav a:nth-child(n+3){display:none}}</style></head><body class="bg-background font-body-md text-body-md text-on-surface selection:bg-red-100 selection:text-red-700 antialiased"><header class="fixed top-0 w-full z-50 bg-white/95 backdrop-blur-md border-b border-outline-variant shadow-sm"><div class="h-14 w-full px-gutter-desktop flex items-center justify-between"><div class="flex items-center gap-space-lg shrink-0"><div class="flex items-center gap-space-sm"><img alt="NexTrade WTS Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPH8npPK7QzfB4Vsv5Rtn49O_1boUe_Hek5ONHA1FkSPWBapUwbpeoEjHy9FjyuqqAwKs0viLqdAXfbhqDcngeRw_MJucZ6lMtB2eElfPrLGkoP_H_I-ZzQzB2Yd9Gc-O6m9VyxY059_4LOT8L-jtV0ufb4GagTxe1x9o6kT6Cb4AUUJJJGgbszklKvccLs9Z4YjCDynFZnjw5sOtBlGB6CR5scpaKvEQ0AnmGW14"><div class="flex flex-col"><span class="font-headline-md text-headline-md leading-none text-slate-900 tracking-tight font-bold"><!--qty-field-0-->NexTrade</span><span class="font-label-sm text-label-sm text-slate-500 tracking-wider uppercase"><!--qty-field-1-->WTS Pro</span></div></div></div><nav class="hidden lg:flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200 shrink-0" data-active-classes="bg-white text-slate-900 font-semibold shadow-sm"><a class="px-space-md py-1.5 rounded-md font-label-md text-label-md text-slate-600 hover:bg-white hover:text-slate-900 transition-colors whitespace-nowrap" data-path="market-briefing" href="#"><!--qty-field-2-->마켓 브리핑</a><a aria-current="page" class="px-space-md py-1.5 rounded-md transition-colors bg-white text-slate-900 font-semibold shadow-sm whitespace-nowrap" data-path="virtual-accounts" href="#"><!--qty-field-3-->가상계좌 관리</a><a class="px-space-md py-1.5 rounded-md font-label-md text-label-md text-slate-600 hover:bg-white hover:text-slate-900 transition-colors whitespace-nowrap" data-path="quotes-chart" href="#"><!--qty-field-4-->현재가/차트</a><a class="px-space-md py-1.5 rounded-md font-label-md text-label-md text-slate-600 hover:bg-white hover:text-slate-900 transition-colors whitespace-nowrap" data-path="quick-order" href="#"><!--qty-field-5-->주문실행</a></nav><div class="flex items-center gap-space-md shrink-0"><div class="hidden sm:flex items-center gap-space-sm bg-slate-100 px-space-md py-1 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-200/70 transition-colors"><div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div><div class="flex flex-col text-left"><div class="flex items-center gap-1"><span class="font-label-sm text-label-sm text-slate-900 font-semibold"><!--qty-field-6-->가상 1호기 [성장형 모의투자]</span><span class="material-symbols-outlined text-[14px] text-slate-500"><!--qty-field-7-->arrow_drop_down</span></div><span class="font-numeric-data-compact text-numeric-data-compact text-slate-500"><!--qty-field-8-->102-84-91823</span></div></div><div class="hidden md:flex flex-col items-end px-space-xs font-numeric-data-compact text-numeric-data-compact"><div class="flex items-center gap-1"><span class="text-emerald-600 font-bold"><!--qty-field-9-->장중</span><span class="text-slate-800"><!--qty-field-10-->14:32:05 KST</span></div><span class="font-label-sm text-label-sm text-slate-500"><!--qty-field-11-->정규장 운영중</span></div><button class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors relative" type="button"><span class="material-symbols-outlined text-[20px]"><!--qty-field-12-->notifications</span><span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full"></span></button><button class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" type="button"><span class="material-symbols-outlined text-[20px]"><!--qty-field-13-->settings</span></button><div class="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center shrink-0 shadow-sm"><span class="material-symbols-outlined text-white text-[18px]"><!--qty-field-14-->person</span></div></div></div></header><aside class="fixed left-0 top-14 h-[calc(100vh-3.5rem)] w-60 bg-white border-r border-outline-variant z-40 flex flex-col justify-between p-space-sm shadow-[1px_0_4px_rgba(0,0,0,0.02)]"><div class="flex flex-col gap-space-xs"><div class="px-space-sm py-space-xs text-slate-500 font-label-sm text-label-sm uppercase tracking-wider flex items-center justify-between"><span><!--qty-field-15-->워크스페이스 네비게이션</span><span class="material-symbols-outlined text-[16px] text-slate-400"><!--qty-field-16-->tune</span></div><nav class="flex flex-col gap-0.5" data-active-classes="bg-slate-100 text-slate-900 font-semibold"><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-label-md text-label-md transition-all" data-path="market-briefing" href="#"><span class="material-symbols-outlined text-[18px] text-slate-500"><!--qty-field-17-->insights</span><!--qty-field-18-->종합 시황 브리핑</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-label-md text-label-md transition-all" data-path="quotes-chart" href="#"><span class="material-symbols-outlined text-[18px] text-slate-500"><!--qty-field-19-->candlestick_chart</span><!--qty-field-20-->멀티 차트 &amp; 호가</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-label-md text-label-md transition-all" data-path="quick-order" href="#"><span class="material-symbols-outlined text-[18px] text-slate-500"><!--qty-field-21-->bolt</span><!--qty-field-22-->고속 매매 창구</a><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-2 rounded-lg transition-all bg-slate-100 text-slate-900 font-semibold shadow-xs" data-path="virtual-accounts" href="#"><span class="material-symbols-outlined text-[18px] text-slate-900"><!--qty-field-23-->account_balance_wallet</span><!--qty-field-24-->가상자산 원장 관리</a></nav><div class="mt-space-md px-space-sm py-space-xs text-slate-500 font-label-sm text-label-sm uppercase tracking-wider flex items-center justify-between"><span><!--qty-field-25-->실시간 감시 종목</span><span class="material-symbols-outlined text-[14px] text-slate-400"><!--qty-field-26-->add</span></div><div class="flex flex-col gap-1 px-space-xs font-numeric-data text-numeric-data"><div class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200 transition-colors"><div class="flex flex-col"><span class="text-slate-900 font-body-sm text-body-sm font-semibold"><!--qty-field-27-->삼성전자</span><span class="font-numeric-data-compact text-numeric-data-compact text-slate-500"><!--qty-field-28-->005930</span></div><div class="text-right"><div class="text-red-600 font-bold"><!--qty-field-29-->78,400</div><div class="font-label-sm text-label-sm text-red-600 font-semibold"><!--qty-field-30-->▲ 1.42%</div></div></div><div class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200 transition-colors"><div class="flex flex-col"><span class="text-slate-900 font-body-sm text-body-sm font-semibold"><!--qty-field-31-->SK하이닉스</span><span class="font-numeric-data-compact text-numeric-data-compact text-slate-500"><!--qty-field-32-->000660</span></div><div class="text-right"><div class="text-blue-600 font-bold"><!--qty-field-33-->176,200</div><div class="font-label-sm text-label-sm text-blue-600 font-semibold"><!--qty-field-34-->▼ 0.68%</div></div></div><div class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200 transition-colors"><div class="flex flex-col"><span class="text-slate-900 font-body-sm text-body-sm font-semibold"><!--qty-field-35-->에코프로비엠</span><span class="font-numeric-data-compact text-numeric-data-compact text-slate-500"><!--qty-field-36-->247540</span></div><div class="text-right"><div class="text-red-600 font-bold"><!--qty-field-37-->231,500</div><div class="font-label-sm text-label-sm text-red-600 font-semibold"><!--qty-field-38-->▲ 3.12%</div></div></div></div></div><div class="bg-slate-100 p-space-sm rounded-lg border border-slate-200 flex flex-col gap-1"><div class="flex items-center justify-between font-label-sm text-label-sm text-slate-600"><span><!--qty-field-39-->주문서버 응답속도</span><span class="text-emerald-600 font-bold"><!--qty-field-40-->12ms</span></div><div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full w-[94%]"></div></div></div></aside><div class="pl-60"><main class="relative pt-14 bg-slate-50 min-h-screen"><div class="flex flex-col w-full">
 <!-- Notification Ticker / System Status Header -->
-<div class="flex items-center justify-between px-margin-desktop py-2 bg-white border-b border-slate-200"><div id="status"></div></div>
+<div class="flex items-center justify-between px-margin-desktop py-2 bg-white border-b border-slate-200">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-emerald-700 font-bold"><!--qty-field-41-->WTS EXEC ENGINE 4.2</span>
+</div>
+<div class="h-3 w-px bg-slate-200"></div>
+<div class="flex items-center gap-space-xs font-numeric-data-compact text-numeric-data-compact text-slate-600">
+<span class="material-symbols-outlined text-[15px] text-emerald-600"><!--qty-field-42-->verified_user</span>
+<span><!--qty-field-43-->KRX 모의주문 게이트웨이 정규 연결됨 (지연율 4.8ms)</span>
+</div>
+</div>
+<div class="flex items-center gap-space-lg font-numeric-data-compact text-numeric-data-compact text-slate-500">
+<span><!--qty-field-44-->증거금 산출주기: <strong class="text-slate-900 font-semibold"><!--qty-field-45-->실시간 (T+0 반영)</strong></span>
+<span><!--qty-field-46-->D+2 결제기준일: <strong class="text-slate-900 font-semibold"><!--qty-field-47-->2025.04.18</strong></span>
+</div>
+</div>
 <div class="p-margin-desktop flex flex-col gap-space-lg">
 <!-- Top Account Switcher & Control Shelf -->
 <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-space-md">
 <!-- Virtual Account Multi-Tabs (5 Accounts) -->
-<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-space-xs w-full xl:max-w-5xl"><div id="tabs"></div></div>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-space-xs w-full xl:max-w-5xl">
+<!-- Account 1 (Active) -->
+<button class="relative group flex flex-col text-left p-space-sm rounded-lg bg-white border-2 border-slate-900 shadow-sm transition-all" type="button">
+<div class="absolute -top-2 right-2 px-1.5 py-0.2 bg-red-600 text-white font-label-sm text-label-sm rounded uppercase tracking-wider font-bold shadow-xs"><!--qty-field-48-->ACTIVE</div>
+<div class="flex items-center gap-space-xs mb-0.5">
+<span class="material-symbols-outlined text-[15px] text-slate-900 font-bold"><!--qty-field-49-->account_balance_wallet</span>
+<span class="font-label-md text-label-md text-slate-900 font-bold truncate"><!--qty-field-50-->가상 1호기 [스윙]</span>
+</div>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500 mb-1"><!--qty-field-51-->102-01-8849</span>
+<div class="flex items-baseline justify-between pt-0.5">
+<span class="font-numeric-data text-numeric-data font-bold text-slate-900"><!--qty-field-52-->154,230,000</span>
+<span class="font-numeric-data text-numeric-data text-red-600 font-bold"><!--qty-field-53-->▲ 18.42%</span>
+</div>
+</button>
+<!-- Account 2 -->
+<button class="group flex flex-col text-left p-space-sm rounded-lg bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all shadow-xs" type="button">
+<div class="flex items-center gap-space-xs mb-0.5">
+<span class="material-symbols-outlined text-[15px] text-slate-400 group-hover:text-slate-600"><!--qty-field-54-->wallet</span>
+<span class="font-label-md text-label-md text-slate-700 group-hover:text-slate-900 font-medium truncate"><!--qty-field-55-->가상 2호기 [배당가치]</span>
+</div>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500 mb-1"><!--qty-field-56-->102-02-1204</span>
+<div class="flex items-baseline justify-between pt-0.5">
+<span class="font-numeric-data text-numeric-data text-slate-900 font-medium"><!--qty-field-57-->82,450,000</span>
+<span class="font-numeric-data text-numeric-data text-red-600 font-medium"><!--qty-field-58-->▲ 5.12%</span>
+</div>
+</button>
+<!-- Account 3 -->
+<button class="group flex flex-col text-left p-space-sm rounded-lg bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all shadow-xs" type="button">
+<div class="flex items-center gap-space-xs mb-0.5">
+<span class="material-symbols-outlined text-[15px] text-slate-400 group-hover:text-slate-600"><!--qty-field-59-->electric_bolt</span>
+<span class="font-label-md text-label-md text-slate-700 group-hover:text-slate-900 font-medium truncate"><!--qty-field-60-->가상 3호기 [데이트레이딩]</span>
+</div>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500 mb-1"><!--qty-field-61-->102-03-9931</span>
+<div class="flex items-baseline justify-between pt-0.5">
+<span class="font-numeric-data text-numeric-data text-slate-900 font-medium"><!--qty-field-62-->31,800,000</span>
+<span class="font-numeric-data text-numeric-data text-blue-600 font-medium"><!--qty-field-63-->▼ 2.85%</span>
+</div>
+</button>
+<!-- Account 4 -->
+<button class="group flex flex-col text-left p-space-sm rounded-lg bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all shadow-xs" type="button">
+<div class="flex items-center gap-space-xs mb-0.5">
+<span class="material-symbols-outlined text-[15px] text-slate-400 group-hover:text-slate-600"><!--qty-field-64-->public</span>
+<span class="font-label-md text-label-md text-slate-700 group-hover:text-slate-900 font-medium truncate"><!--qty-field-65-->가상 4호기 [해외ETF]</span>
+</div>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500 mb-1"><!--qty-field-66-->102-04-7712</span>
+<div class="flex items-baseline justify-between pt-0.5">
+<span class="font-numeric-data text-numeric-data text-slate-900 font-medium"><!--qty-field-67-->50,000,000</span>
+<span class="font-numeric-data text-numeric-data text-red-600 font-medium"><!--qty-field-68-->▲ 8.90%</span>
+</div>
+</button>
+<!-- Account 5 -->
+<button class="group flex flex-col text-left p-space-sm rounded-lg bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all shadow-xs" type="button">
+<div class="flex items-center gap-space-xs mb-0.5">
+<span class="material-symbols-outlined text-[15px] text-slate-400 group-hover:text-slate-600"><!--qty-field-69-->savings</span>
+<span class="font-label-md text-label-md text-slate-700 group-hover:text-slate-900 font-medium truncate"><!--qty-field-70-->가상 5호기 [공모파킹]</span>
+</div>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500 mb-1"><!--qty-field-71-->102-05-3345</span>
+<div class="flex items-baseline justify-between pt-0.5">
+<span class="font-numeric-data text-numeric-data text-slate-900 font-medium"><!--qty-field-72-->20,150,000</span>
+<span class="font-numeric-data text-numeric-data text-red-600 font-medium"><!--qty-field-73-->▲ 0.45%</span>
+</div>
+</button>
+</div>
 <!-- Account Management Control Deck -->
-<div class="flex items-center gap-space-xs shrink-0 self-end xl:self-center"><label>원장 JSON 열기 <input type="file" id="import" accept=".json"></label></div>
+<div class="flex items-center gap-space-xs shrink-0 self-end xl:self-center">
+<button class="flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-label-md text-label-md transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px] text-emerald-400"><!--qty-field-74-->add_circle</span>
+<span><!--qty-field-75-->새 가상계좌 개설</span>
+</button>
+<button class="p-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors shadow-xs" title="계좌 전체 설정/순서변경" type="button">
+<span class="material-symbols-outlined text-[18px]"><!--qty-field-76-->tune</span>
+</button>
+</div>
 </div>
 <!-- Master Account Valuation & Tactical Metric Board -->
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-desktop">
@@ -16,75 +101,527 @@
 <div class="xl:col-span-8 bg-white border border-slate-200 rounded-xl p-space-lg flex flex-col justify-between shadow-xs relative overflow-hidden">
 <div>
 <!-- Title Row & Tags -->
-<div class="flex flex-wrap items-center justify-between gap-space-md mb-space-md pb-space-sm bg-slate-50 border border-slate-200/80 px-space-md py-space-xs rounded-lg"><div id="meta"></div></div>
+<div class="flex flex-wrap items-center justify-between gap-space-md mb-space-md pb-space-sm bg-slate-50 border border-slate-200/80 px-space-md py-space-xs rounded-lg">
+<div class="flex items-center gap-space-sm">
+<span class="px-2 py-0.5 bg-slate-200 text-slate-800 rounded font-label-sm text-label-sm font-bold uppercase tracking-wider"><!--qty-field-77-->주식형 모의원장</span>
+<span class="font-body-md text-body-md text-slate-900 font-semibold"><!--qty-field-78-->가상 1호기 - 국내주식 스윙 포트폴리오</span>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500"><!--qty-field-79-->| 102-01-8849-01</span>
+</div>
+<div class="flex items-center gap-space-xs font-numeric-data-compact text-numeric-data-compact">
+<span class="text-slate-500"><!--qty-field-80-->최근 체결:</span>
+<span class="text-red-600 font-bold"><!--qty-field-81-->14:02:18 SK하이닉스 50주 매수</span>
+</div>
+</div>
 <!-- Major Numeric Figures Grid -->
-<div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg mb-space-lg"><div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg mb-space-lg" id="valuation-board">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg mb-space-lg">
 <!-- Total Evaluated Asset -->
 <div class="flex flex-col justify-center">
-<span class="font-label-md text-label-md text-slate-500 mb-1 font-medium">총 평가금액</span>
+<span class="font-label-md text-label-md text-slate-500 mb-1 font-medium"><!--qty-field-82-->총 평가금액 (Total Assets)</span>
 <div class="flex items-baseline gap-space-xs">
-<span class="font-headline-xl text-headline-xl text-slate-900 font-bold tracking-tight" id="value-total">—</span>
-<span class="font-body-md text-body-md text-slate-500 font-medium">원</span>
+<span class="font-headline-xl text-headline-xl text-slate-900 font-bold tracking-tight"><!--qty-field-83-->154,230,000</span>
+<span class="font-body-md text-body-md text-slate-500 font-medium"><!--qty-field-84-->원</span>
 </div>
 <div class="mt-2 flex items-center gap-space-xs font-numeric-data-compact text-numeric-data-compact text-slate-500">
-<span>기준</span>
-<span class="text-red-600 font-bold">원장 평가단가</span>
+<span><!--qty-field-85-->매입원금대비</span>
+<span class="text-red-600 font-bold"><!--qty-field-86-->▲ +24,230,000원</span>
 </div>
 </div>
 <!-- Total Evaluation P&L -->
 <div class="flex flex-col bg-red-50/50 border border-red-100 p-space-md rounded-lg">
-<span class="font-label-md text-label-md text-slate-600 mb-1 font-medium">총 평가손익</span>
+<span class="font-label-md text-label-md text-slate-600 mb-1 font-medium"><!--qty-field-87-->총 평가손익 / 누적수익률</span>
 <div class="flex items-baseline gap-space-sm">
-<span class="font-numeric-ticker-lg text-numeric-ticker-lg text-red-600 font-bold" id="value-pnl">—</span>
-<span class="font-headline-md text-headline-md text-red-600 font-bold"></span>
+<span class="font-numeric-ticker-lg text-numeric-ticker-lg text-red-600 font-bold"><!--qty-field-88-->+24,230,000</span>
+<span class="font-headline-md text-headline-md text-red-600 font-bold"><!--qty-field-89-->▲ 18.42%</span>
 </div>
 <div class="mt-1 flex items-center justify-between font-numeric-data-compact text-numeric-data-compact text-slate-600">
-<span>보유종목</span>
-<span class="text-red-600 font-bold" id="value-count">—</span>
+<span><!--qty-field-90-->실현손익 (당월)</span>
+<span class="text-red-600 font-bold"><!--qty-field-91-->+8,420,000원</span>
 </div>
 </div>
 <!-- Principal & Unsettled Liquidity -->
 <div class="flex flex-col bg-slate-50 border border-slate-200/80 p-space-md rounded-lg">
-<span class="font-label-md text-label-md text-slate-600 mb-1 font-medium">현금 잔고</span>
+<span class="font-label-md text-label-md text-slate-600 mb-1 font-medium"><!--qty-field-92-->D+2 출금 및 주문가능 예수금</span>
 <div class="flex items-baseline gap-space-xs">
-<span class="font-numeric-ticker-lg text-numeric-ticker-lg text-slate-900 font-bold" id="value-cash">—</span>
-<span class="font-body-md text-body-md text-slate-500 font-medium">원</span>
+<span class="font-numeric-ticker-lg text-numeric-ticker-lg text-slate-900 font-bold"><!--qty-field-93-->42,150,000</span>
+<span class="font-body-md text-body-md text-slate-500 font-medium"><!--qty-field-94-->원</span>
 </div>
 <div class="mt-1 flex items-center justify-between font-numeric-data-compact text-numeric-data-compact text-slate-600">
-<span>보유주식 평가액</span>
-<span class="text-slate-900 font-semibold" id="value-stock">—</span>
+<span><!--qty-field-95-->보유주식 총 평가액</span>
+<span class="text-slate-900 font-semibold"><!--qty-field-96-->112,080,000원</span>
 </div>
 </div>
 </div>
-<div id="metrics"></div></div>
 </div>
 <!-- Ledger Financial Breakdown Matrix -->
-<div class="pt-space-md bg-slate-50 border border-slate-200/80 p-space-md rounded-lg"><div id="breakdown"></div></div>
+<div class="pt-space-md bg-slate-50 border border-slate-200/80 p-space-md rounded-lg">
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-md font-numeric-data text-numeric-data">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-slate-500"><!--qty-field-97-->투자원금 (초기배정)</span>
+<span class="text-slate-900 font-bold mt-0.5"><!--qty-field-98-->130,000,000 원</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-slate-500"><!--qty-field-99-->당일 실현손익</span>
+<span class="text-red-600 font-bold mt-0.5"><!--qty-field-100-->+1,240,000 원</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-slate-500"><!--qty-field-101-->미결제 매수대금 (T+2)</span>
+<span class="text-slate-900 font-bold mt-0.5"><!--qty-field-102-->13,505,000 원</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-slate-500"><!--qty-field-103-->주식 자산 비중</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="text-slate-900 font-bold"><!--qty-field-104-->72.67%</span>
+<div class="w-16 h-2 bg-slate-200 rounded-full overflow-hidden">
+<div class="bg-red-500 h-full w-[72.67%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <!-- Interactive Quick Operation Buttons -->
-<div class="mt-space-md pt-space-sm flex flex-wrap items-center justify-between gap-space-sm border-t border-slate-100"><button onclick="print()">원장 인쇄</button></div>
+<div class="mt-space-md pt-space-sm flex flex-wrap items-center justify-between gap-space-sm border-t border-slate-100">
+<div class="flex items-center gap-space-xs">
+<button class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-label-md text-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-emerald-600 font-semibold"><!--qty-field-105-->add_card</span>
+<span><!--qty-field-106-->가상 모의금 입/출금</span>
+</button>
+<button class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-label-md text-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-blue-600 font-semibold"><!--qty-field-107-->balance</span>
+<span><!--qty-field-108-->포트폴리오 리밸런싱 주문</span>
+</button>
+<button class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-label-md text-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]"><!--qty-field-109-->restart_alt</span>
+<span><!--qty-field-110-->원장 전액 초기화</span>
+</button>
+</div>
+<button class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 font-label-md text-label-md transition-colors shadow-xs" type="button">
+<span class="material-symbols-outlined text-[16px] text-slate-600"><!--qty-field-111-->table_chart</span>
+<span><!--qty-field-112-->원장 잔고 엑셀 다운로드 (XLSX)</span>
+</button>
+</div>
 </div>
 <!-- Portfolio Asset Allocation & Cumulative Performance Graph Deck -->
-<div class="xl:col-span-4 bg-white border border-slate-200 rounded-xl p-space-lg flex flex-col justify-between shadow-xs"><h2>자산 비중 · 성과 추이</h2><div id="alloc-box"><div id="alloc-bar"></div></div><div id="allocation"></div></div>
+<div class="xl:col-span-4 bg-white border border-slate-200 rounded-xl p-space-lg flex flex-col justify-between shadow-xs">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-md text-label-md text-slate-900 font-bold uppercase tracking-wider"><!--qty-field-113-->포트폴리오 비중 &amp; 성과 추이</span>
+<span class="font-label-sm text-label-sm text-red-600 font-semibold"><!--qty-field-114-->코스피 대비 +17.58%p</span>
+</div>
+<!-- Inline Visual Asset Distribution Meter -->
+<div class="flex flex-col gap-1.5 mb-space-md">
+<div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex border border-slate-200">
+<div class="h-full bg-red-500" style="width: 44.6%;" title="SK하이닉스 (44.6%)"></div>
+<div class="h-full bg-rose-400" style="width: 22.0%;" title="한미반도체 (22.0%)"></div>
+<div class="h-full bg-blue-600" style="width: 6.4%;" title="현대차 (6.4%)"></div>
+<div class="h-full bg-sky-500" style="width: 6.1%;" title="NAVER (6.1%)"></div>
+<div class="h-full bg-emerald-500" style="width: 20.9%;" title="현금 예수금 (20.9%)"></div>
+</div>
+<!-- Legend Indicators -->
+<div class="grid grid-cols-3 gap-y-1 font-label-sm text-label-sm text-slate-600">
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-red-500"></span><!--qty-field-115-->SK하이닉스 44.6%</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-400"></span><!--qty-field-116-->한미반도체 22.0%</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span><!--qty-field-117-->현대차 6.4%</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span><!--qty-field-118-->NAVER 6.1%</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span><!--qty-field-119-->현금 20.9%</span>
+</div>
+</div>
+<!-- Yield Trajectory Sparkline Graphic -->
+<div class="p-space-sm bg-slate-50 border border-slate-200 rounded-lg mb-space-xs">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-sm text-label-sm text-slate-600"><!--qty-field-120-->30일 누적 자산 성장 곡선</span>
+<span class="font-numeric-data-compact text-numeric-data-compact text-red-600 font-bold"><!--qty-field-121-->+18.42%</span>
+</div>
+<svg class="w-full h-20 overflow-visible" viewBox="0 0 320 80">
+<defs>
+<linearGradient id="yieldFill" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#ef4444" stop-opacity="0.25"></stop>
+<stop offset="100%" stop-color="#ef4444" stop-opacity="0.0"></stop>
+</linearGradient>
+</defs>
+<!-- Grid line reference -->
+<line class="text-slate-200" stroke="currentColor" stroke-dasharray="2,2" stroke-width="1" x1="0" x2="320" y1="65" y2="65"></line>
+<!-- Fill -->
+<path d="M 0 65 Q 40 62 80 50 T 160 42 T 240 28 T 320 12 L 320 80 L 0 80 Z" fill="url(#yieldFill)"></path>
+<!-- Line -->
+<path d="M 0 65 Q 40 62 80 50 T 160 42 T 240 28 T 320 12" fill="none" stroke="#ef4444" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- Dot marker at end -->
+<circle class="animate-pulse" cx="320" cy="12" fill="#ef4444" r="4"></circle>
+</svg>
+</div>
+</div>
+<div class="flex items-center justify-between text-slate-500 font-numeric-data-compact text-numeric-data-compact pt-space-xs border-t border-slate-100">
+<span><!--qty-field-122-->최초 시작자금: 130,000,000원</span>
+<span><!--qty-field-123-->원장 생성일: 2025.01.02</span>
+</div>
+</div>
 </div>
 <!-- Active Virtual Holdings Matrix (보유종목 잔고 평가 테이블) -->
 <div class="flex flex-col bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
 <!-- Section Shelf Header -->
-<div class="px-space-md py-space-sm bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-space-sm"><h2>보유종목 잔고 평가</h2><div id="asof"></div></div>
+<div class="px-space-md py-space-sm bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-slate-800"><!--qty-field-124-->pie_chart</span>
+<span class="font-headline-md text-headline-md text-slate-900 font-bold"><!--qty-field-125-->보유종목 잔고 평가</span>
+<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-numeric-data-compact text-numeric-data-compact font-semibold"><!--qty-field-126-->총 4종목 보유</span>
+</div>
+<div class="flex items-center gap-space-xs font-label-md text-label-md">
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500 mr-2"><!--qty-field-127-->실시간 1초 주기 호가 재계산</span>
+<button class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition-colors shadow-xs" title="호가 새로고침" type="button">
+<span class="material-symbols-outlined text-[16px]"><!--qty-field-128-->sync</span>
+</button>
+</div>
+</div>
 <!-- Execution-Grade High Density Holdings Data Table -->
-<div class="overflow-x-auto"><div id="holdings"></div></div>
+<div class="overflow-x-auto">
+<table class="w-full text-left font-numeric-data text-numeric-data border-collapse">
+<thead>
+<tr class="bg-slate-100/75 border-b border-slate-200 text-slate-600 font-label-md text-label-md h-9">
+<th class="px-space-md font-semibold"><!--qty-field-129-->종목명 / 종목코드</th>
+<th class="px-space-sm text-right font-semibold"><!--qty-field-130-->보유수량</th>
+<th class="px-space-sm text-right font-semibold"><!--qty-field-131-->평균매입단가</th>
+<th class="px-space-sm text-right font-semibold"><!--qty-field-132-->현재가</th>
+<th class="px-space-sm text-right font-semibold"><!--qty-field-133-->평가금액</th>
+<th class="px-space-sm text-right font-semibold"><!--qty-field-134-->평가손익</th>
+<th class="px-space-sm text-right font-semibold"><!--qty-field-135-->수익률</th>
+<th class="px-space-md text-right font-semibold"><!--qty-field-136-->비중</th>
+<th class="px-space-md text-center font-semibold"><!--qty-field-137-->고속주문</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100">
+<!-- Row 1: SK하이닉스 -->
+<tr class="h-11 bg-white hover:bg-slate-50/80 transition-colors group">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-1.5 h-6 bg-red-500 rounded-sm"></div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-slate-900 font-bold group-hover:text-red-600 transition-colors"><!--qty-field-138-->SK하이닉스</span>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500"><!--qty-field-139-->000660 · KOSPI</span>
+</div>
+</div>
+</td>
+<td class="px-space-sm text-right text-slate-900 font-bold"><!--qty-field-140-->350 <span class="font-body-xs text-body-xs text-slate-400"><!--qty-field-141-->주</span></td>
+<td class="px-space-sm text-right text-slate-800"><!--qty-field-142-->172,000 <span class="font-body-xs text-body-xs text-slate-400"><!--qty-field-143-->원</span></td>
+<td class="px-space-sm text-right font-bold text-red-600"><!--qty-field-144-->
+                196,500 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-145-->원</span>
+</td>
+<td class="px-space-sm text-right font-bold text-slate-900"><!--qty-field-146-->68,775,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-147-->원</span></td>
+<td class="px-space-sm text-right font-bold text-red-600"><!--qty-field-148-->+8,575,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-149-->원</span></td>
+<td class="px-space-sm text-right font-bold text-red-600"><!--qty-field-150-->▲ +14.24%</td>
+<td class="px-space-md text-right">
+<div class="flex items-center justify-end gap-1.5">
+<span class="font-bold text-slate-900"><!--qty-field-151-->44.6%</span>
+<div class="w-12 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+<div class="bg-red-500 h-full w-[44.6%]"></div>
+</div>
+</div>
+</td>
+<td class="px-space-md text-center">
+<div class="flex items-center justify-center gap-1">
+<button class="px-2 py-1 rounded bg-red-600 text-white font-label-sm text-label-sm font-bold hover:bg-red-700 transition-all shadow-xs" type="button"><!--qty-field-152-->매수</button>
+<button class="px-2 py-1 rounded bg-blue-600 text-white font-label-sm text-label-sm font-bold hover:bg-blue-700 transition-all shadow-xs" type="button"><!--qty-field-153-->매도</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: 한미반도체 -->
+<tr class="h-11 bg-white hover:bg-slate-50/80 transition-colors group">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-1.5 h-6 bg-rose-400 rounded-sm"></div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-slate-900 font-bold group-hover:text-red-600 transition-colors"><!--qty-field-154-->한미반도체</span>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500"><!--qty-field-155-->042700 · KOSPI</span>
+</div>
+</div>
+</td>
+<td class="px-space-sm text-right text-slate-900 font-bold"><!--qty-field-156-->220 <span class="font-body-xs text-body-xs text-slate-400"><!--qty-field-157-->주</span></td>
+<td class="px-space-sm text-right text-slate-800"><!--qty-field-158-->128,000 <span class="font-body-xs text-body-xs text-slate-400"><!--qty-field-159-->원</span></td>
+<td class="px-space-sm text-right font-bold text-red-600"><!--qty-field-160-->
+                154,200 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-161-->원</span>
+</td>
+<td class="px-space-sm text-right font-bold text-slate-900"><!--qty-field-162-->33,924,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-163-->원</span></td>
+<td class="px-space-sm text-right font-bold text-red-600"><!--qty-field-164-->+5,764,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-165-->원</span></td>
+<td class="px-space-sm text-right font-bold text-red-600"><!--qty-field-166-->▲ +20.47%</td>
+<td class="px-space-md text-right">
+<div class="flex items-center justify-end gap-1.5">
+<span class="font-bold text-slate-900"><!--qty-field-167-->22.0%</span>
+<div class="w-12 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+<div class="bg-rose-400 h-full w-[22%]"></div>
+</div>
+</div>
+</td>
+<td class="px-space-md text-center">
+<div class="flex items-center justify-center gap-1">
+<button class="px-2 py-1 rounded bg-red-600 text-white font-label-sm text-label-sm font-bold hover:bg-red-700 transition-all shadow-xs" type="button"><!--qty-field-168-->매수</button>
+<button class="px-2 py-1 rounded bg-blue-600 text-white font-label-sm text-label-sm font-bold hover:bg-blue-700 transition-all shadow-xs" type="button"><!--qty-field-169-->매도</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: 현대차 -->
+<tr class="h-11 bg-white hover:bg-slate-50/80 transition-colors group">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-1.5 h-6 bg-blue-600 rounded-sm"></div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-slate-900 font-bold group-hover:text-blue-600 transition-colors"><!--qty-field-170-->현대차</span>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500"><!--qty-field-171-->005380 · KOSPI</span>
+</div>
+</div>
+</td>
+<td class="px-space-sm text-right text-slate-900 font-bold"><!--qty-field-172-->40 <span class="font-body-xs text-body-xs text-slate-400"><!--qty-field-173-->주</span></td>
+<td class="px-space-sm text-right text-slate-800"><!--qty-field-174-->235,000 <span class="font-body-xs text-body-xs text-slate-400"><!--qty-field-175-->원</span></td>
+<td class="px-space-sm text-right font-bold text-red-600"><!--qty-field-176-->
+                248,500 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-177-->원</span>
+</td>
+<td class="px-space-sm text-right font-bold text-slate-900"><!--qty-field-178-->9,940,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-179-->원</span></td>
+<td class="px-space-sm text-right font-bold text-red-600"><!--qty-field-180-->+540,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-181-->원</span></td>
+<td class="px-space-sm text-right font-bold text-red-600"><!--qty-field-182-->▲ +5.74%</td>
+<td class="px-space-md text-right">
+<div class="flex items-center justify-end gap-1.5">
+<span class="font-bold text-slate-900"><!--qty-field-183-->6.4%</span>
+<div class="w-12 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+<div class="bg-blue-600 h-full w-[6.4%]"></div>
+</div>
+</div>
+</td>
+<td class="px-space-md text-center">
+<div class="flex items-center justify-center gap-1">
+<button class="px-2 py-1 rounded bg-red-600 text-white font-label-sm text-label-sm font-bold hover:bg-red-700 transition-all shadow-xs" type="button"><!--qty-field-184-->매수</button>
+<button class="px-2 py-1 rounded bg-blue-600 text-white font-label-sm text-label-sm font-bold hover:bg-blue-700 transition-all shadow-xs" type="button"><!--qty-field-185-->매도</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: NAVER (Down / Loss Blue) -->
+<tr class="h-11 bg-white hover:bg-slate-50/80 transition-colors group">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-1.5 h-6 bg-sky-500 rounded-sm"></div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-slate-900 font-bold group-hover:text-blue-600 transition-colors"><!--qty-field-186-->NAVER</span>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500"><!--qty-field-187-->035420 · KOSPI</span>
+</div>
+</div>
+</td>
+<td class="px-space-sm text-right text-slate-900 font-bold"><!--qty-field-188-->50 <span class="font-body-xs text-body-xs text-slate-400"><!--qty-field-189-->주</span></td>
+<td class="px-space-sm text-right text-slate-800"><!--qty-field-190-->198,000 <span class="font-body-xs text-body-xs text-slate-400"><!--qty-field-191-->원</span></td>
+<td class="px-space-sm text-right font-bold text-blue-600"><!--qty-field-192-->
+                188,800 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-193-->원</span>
+</td>
+<td class="px-space-sm text-right font-bold text-slate-900"><!--qty-field-194-->9,440,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-195-->원</span></td>
+<td class="px-space-sm text-right font-bold text-blue-600"><!--qty-field-196-->-460,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-197-->원</span></td>
+<td class="px-space-sm text-right font-bold text-blue-600"><!--qty-field-198-->▼ -4.65%</td>
+<td class="px-space-md text-right">
+<div class="flex items-center justify-end gap-1.5">
+<span class="font-bold text-slate-900"><!--qty-field-199-->6.1%</span>
+<div class="w-12 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+<div class="bg-sky-500 h-full w-[6.1%]"></div>
+</div>
+</div>
+</td>
+<td class="px-space-md text-center">
+<div class="flex items-center justify-center gap-1">
+<button class="px-2 py-1 rounded bg-red-600 text-white font-label-sm text-label-sm font-bold hover:bg-red-700 transition-all shadow-xs" type="button"><!--qty-field-200-->매수</button>
+<button class="px-2 py-1 rounded bg-blue-600 text-white font-label-sm text-label-sm font-bold hover:bg-blue-700 transition-all shadow-xs" type="button"><!--qty-field-201-->매도</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
 <!-- Holdings Aggregate Footer Summary -->
-<div class="px-space-md py-space-sm bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-space-md font-numeric-data text-numeric-data"><div id="total"></div></div>
+<div class="px-space-md py-space-sm bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-space-md font-numeric-data text-numeric-data">
+<div class="flex items-center gap-space-lg">
+<span class="font-label-md text-label-md text-slate-900 font-bold"><!--qty-field-202-->보유 합계</span>
+<div class="flex items-center gap-1">
+<span class="text-slate-500 font-body-sm text-body-sm"><!--qty-field-203-->총 매입원가:</span>
+<span class="text-slate-900 font-bold"><!--qty-field-204-->97,660,000원</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="text-slate-500 font-body-sm text-body-sm"><!--qty-field-205-->총 평가액:</span>
+<span class="text-slate-900 font-bold"><!--qty-field-206-->112,080,000원</span>
+</div>
+</div>
+<div class="flex items-center gap-space-lg">
+<div class="flex items-center gap-1">
+<span class="text-slate-500 font-body-sm text-body-sm"><!--qty-field-207-->평가손익 합계:</span>
+<span class="text-red-600 font-bold"><!--qty-field-208-->+14,419,000원</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="text-slate-500 font-body-sm text-body-sm"><!--qty-field-209-->합산 수익률:</span>
+<span class="text-red-600 font-bold"><!--qty-field-210-->▲ +14.76%</span>
+</div>
+</div>
+</div>
 </div>
 <!-- Execution Logs & Order Flow (매매내역 / 체결내역) -->
 <div class="flex flex-col bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
 <!-- Filter Control Console -->
-<div class="px-space-md py-space-sm bg-slate-50 border-b border-slate-200 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-space-md"><h2>체결 및 매매내역</h2><div id="filter"></div></div>
+<div class="px-space-md py-space-sm bg-slate-50 border-b border-slate-200 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-space-md">
+<!-- Title & Period Segment Switches -->
+<div class="flex flex-wrap items-center gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-slate-800"><!--qty-field-211-->swap_horiz</span>
+<span class="font-headline-md text-headline-md text-slate-900 font-bold"><!--qty-field-212-->체결 및 매매내역</span>
+</div>
+<!-- Timeframe Segment -->
+<div class="flex items-center bg-slate-200/70 p-0.5 rounded-lg border border-slate-200">
+<button class="px-space-md py-1 rounded-md bg-white text-slate-900 font-label-md text-label-md font-bold shadow-xs" type="button"><!--qty-field-213-->당일</button>
+<button class="px-space-md py-1 rounded-md text-slate-600 hover:text-slate-900 font-label-md text-label-md transition-colors" type="button"><!--qty-field-214-->1주일</button>
+<button class="px-space-md py-1 rounded-md text-slate-600 hover:text-slate-900 font-label-md text-label-md transition-colors" type="button"><!--qty-field-215-->1개월</button>
+<button class="px-space-md py-1 rounded-md text-slate-600 hover:text-slate-900 font-label-md text-label-md transition-colors" type="button"><!--qty-field-216-->3개월</button>
+<button class="px-space-md py-1 rounded-md text-slate-600 hover:text-slate-900 font-label-md text-label-md transition-colors flex items-center gap-1" type="button">
+<span><!--qty-field-217-->기간지정</span>
+<span class="material-symbols-outlined text-[14px]"><!--qty-field-218-->calendar_today</span>
+</button>
+</div>
+</div>
+<!-- Transaction Type Filters & Search Deck -->
+<div class="flex items-center gap-space-xs">
+<div class="flex items-center bg-slate-200/70 p-0.5 rounded-lg border border-slate-200">
+<button class="py-1 px-2.5 rounded-md bg-white text-slate-900 font-label-sm text-label-sm font-semibold shadow-xs" type="button"><!--qty-field-219-->전체 (4)</button>
+<button class="py-1 px-2.5 rounded-md text-slate-600 hover:text-slate-900 font-label-sm text-label-sm" type="button"><!--qty-field-220-->매수 (2)</button>
+<button class="py-1 px-2.5 rounded-md text-slate-600 hover:text-slate-900 font-label-sm text-label-sm" type="button"><!--qty-field-221-->매도 (1)</button>
+<button class="py-1 px-2.5 rounded-md text-slate-600 hover:text-slate-900 font-label-sm text-label-sm text-red-600 font-semibold" type="button"><!--qty-field-222-->미체결 (1)</button>
+</div>
+<!-- Quick Search -->
+<div class="relative">
+<input class="h-8 pl-7 pr-3 bg-white border border-slate-200 rounded-lg text-body-sm font-body-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 w-40 sm:w-48 shadow-xs" placeholder="종목명/주문번호..." type="text">
+<span class="material-symbols-outlined absolute left-2 top-2 text-[14px] text-slate-400"><!--qty-field-223-->search</span>
+</div>
+</div>
+</div>
 <!-- High Velocity Execution Log Table -->
-<div class="overflow-x-auto"><div id="trades"></div></div>
+<div class="overflow-x-auto">
+<table class="w-full text-left font-numeric-data text-numeric-data border-collapse">
+<thead>
+<tr class="bg-slate-100/75 border-b border-slate-200 text-slate-600 font-label-md text-label-md h-9">
+<th class="px-space-md font-semibold"><!--qty-field-224-->체결시각 / 주문번호</th>
+<th class="px-space-sm font-semibold"><!--qty-field-225-->종목명</th>
+<th class="px-space-sm text-center font-semibold"><!--qty-field-226-->구분</th>
+<th class="px-space-sm text-right font-semibold"><!--qty-field-227-->체결 / 주문수량</th>
+<th class="px-space-sm text-right font-semibold"><!--qty-field-228-->체결단가</th>
+<th class="px-space-sm text-right font-semibold"><!--qty-field-229-->총 체결대금</th>
+<th class="px-space-sm text-right font-semibold"><!--qty-field-230-->실현손익</th>
+<th class="px-space-md text-center font-semibold"><!--qty-field-231-->진행상태</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100">
+<!-- Execution 1 -->
+<tr class="h-10 bg-white hover:bg-slate-50 transition-colors">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs font-numeric-data">
+<span class="text-slate-900 font-bold"><!--qty-field-232-->14:02:18</span>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500"><!--qty-field-233-->#9821034</span>
+</div>
+</td>
+<td class="px-space-sm">
+<span class="font-body-md text-body-md font-bold text-slate-900"><!--qty-field-234-->SK하이닉스</span>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500 ml-1"><!--qty-field-235-->000660</span>
+</td>
+<td class="px-space-sm text-center">
+<span class="px-2 py-0.5 rounded bg-red-50 border border-red-200 text-red-600 font-label-sm text-label-sm font-bold"><!--qty-field-236-->매수 (시장가)</span>
+</td>
+<td class="px-space-sm text-right font-bold text-slate-900"><!--qty-field-237-->50 / 50 <span class="font-body-xs text-body-xs text-slate-400"><!--qty-field-238-->주</span></td>
+<td class="px-space-sm text-right text-slate-900"><!--qty-field-239-->196,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-240-->원</span></td>
+<td class="px-space-sm text-right font-bold text-slate-900"><!--qty-field-241-->9,800,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-242-->원</span></td>
+<td class="px-space-sm text-right text-slate-400"><!--qty-field-243-->-</td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-emerald-600 font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><!--qty-field-244-->
+                  체결완료
+                </span>
+</td>
+</tr>
+<!-- Execution 2 -->
+<tr class="h-10 bg-white hover:bg-slate-50 transition-colors">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs font-numeric-data">
+<span class="text-slate-900 font-bold"><!--qty-field-245-->11:35:42</span>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500"><!--qty-field-246-->#9819441</span>
+</div>
+</td>
+<td class="px-space-sm">
+<span class="font-body-md text-body-md font-bold text-slate-900"><!--qty-field-247-->현대차</span>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500 ml-1"><!--qty-field-248-->005380</span>
+</td>
+<td class="px-space-sm text-center">
+<span class="px-2 py-0.5 rounded bg-red-50 border border-red-200 text-red-600 font-label-sm text-label-sm font-bold"><!--qty-field-249-->매수 (지정가)</span>
+</td>
+<td class="px-space-sm text-right font-bold text-slate-900"><!--qty-field-250-->15 / 15 <span class="font-body-xs text-body-xs text-slate-400"><!--qty-field-251-->주</span></td>
+<td class="px-space-sm text-right text-slate-900"><!--qty-field-252-->247,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-253-->원</span></td>
+<td class="px-space-sm text-right font-bold text-slate-900"><!--qty-field-254-->3,705,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-255-->원</span></td>
+<td class="px-space-sm text-right text-slate-400"><!--qty-field-256-->-</td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-emerald-600 font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><!--qty-field-257-->
+                  체결완료
+                </span>
+</td>
+</tr>
+<!-- Execution 3 (Sell Profit) -->
+<tr class="h-10 bg-white hover:bg-slate-50 transition-colors">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs font-numeric-data">
+<span class="text-slate-900 font-bold"><!--qty-field-258-->09:45:10</span>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500"><!--qty-field-259-->#9804109</span>
+</div>
+</td>
+<td class="px-space-sm">
+<span class="font-body-md text-body-md font-bold text-slate-900"><!--qty-field-260-->에코프로비엠</span>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500 ml-1"><!--qty-field-261-->247540</span>
+</td>
+<td class="px-space-sm text-center">
+<span class="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-600 font-label-sm text-label-sm font-bold"><!--qty-field-262-->매도 (시장가)</span>
+</td>
+<td class="px-space-sm text-right font-bold text-slate-900"><!--qty-field-263-->80 / 80 <span class="font-body-xs text-body-xs text-slate-400"><!--qty-field-264-->주</span></td>
+<td class="px-space-sm text-right text-slate-900"><!--qty-field-265-->192,500 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-266-->원</span></td>
+<td class="px-space-sm text-right font-bold text-slate-900"><!--qty-field-267-->15,400,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-268-->원</span></td>
+<td class="px-space-sm text-right font-bold text-red-600"><!--qty-field-269-->+1,240,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-270-->원</span></td>
+<td class="px-space-md text-center">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-emerald-600 font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><!--qty-field-271-->
+                  체결완료
+                </span>
+</td>
+</tr>
+<!-- Execution 4 (Pending Unfilled Order) -->
+<tr class="h-10 bg-slate-50/60 hover:bg-slate-100/70 transition-colors">
+<td class="px-space-md">
+<div class="flex items-center gap-space-xs font-numeric-data">
+<span class="text-slate-900 font-bold"><!--qty-field-272-->09:12:05</span>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500"><!--qty-field-273-->#9798022</span>
+</div>
+</td>
+<td class="px-space-sm">
+<span class="font-body-md text-body-md font-bold text-slate-900"><!--qty-field-274-->삼성전자</span>
+<span class="font-numeric-data-compact text-numeric-data-compact text-slate-500 ml-1"><!--qty-field-275-->005930</span>
+</td>
+<td class="px-space-sm text-center">
+<span class="px-2 py-0.5 rounded bg-red-50 border border-red-200 text-red-600 font-label-sm text-label-sm font-bold"><!--qty-field-276-->매수 (지정가)</span>
+</td>
+<td class="px-space-sm text-right font-bold text-slate-900"><!--qty-field-277-->0 / 100 <span class="font-body-xs text-body-xs text-slate-400"><!--qty-field-278-->주</span></td>
+<td class="px-space-sm text-right text-slate-900"><!--qty-field-279-->73,500 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-280-->원</span></td>
+<td class="px-space-sm text-right font-bold text-slate-400"><!--qty-field-281-->7,350,000 <span class="font-body-xs text-body-xs text-slate-400 font-normal"><!--qty-field-282-->원</span></td>
+<td class="px-space-sm text-right text-slate-400"><!--qty-field-283-->-</td>
+<td class="px-space-md text-center">
+<div class="flex items-center justify-center gap-1">
+<span class="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-700 font-label-sm text-label-sm font-bold"><!--qty-field-284-->미체결</span>
+<button class="px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-label-sm text-label-sm transition-colors shadow-xs" type="button"><!--qty-field-285-->정정/취소</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
 <!-- Log Terminal Status Banner -->
-<div class="px-space-md py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between font-numeric-data-compact text-numeric-data-compact text-slate-500"><div id="log"></div></div>
+<div class="px-space-md py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between font-numeric-data-compact text-numeric-data-compact text-slate-500">
+<span><!--qty-field-286-->조회기준: 당일 (09:00:00 ~ 현재) · 수수료 모의반영 (매매수수료 0.015%, 증권거래세 0.18%)</span>
+<div class="flex items-center gap-2">
+<span><!--qty-field-287-->당일 총 체결건수: <strong class="text-slate-900 font-semibold"><!--qty-field-288-->3건 완료</strong></span>
+<span><!--qty-field-289-->당일 총 매매회전율: <strong class="text-slate-900 font-semibold"><!--qty-field-290-->18.7%</strong></span>
+</div>
+</div>
 </div>
 </div>
 </div></main></div>
 
-<script src="workspace.js?rev=594eeb9"></script></body></html>
+<script src="stitch-reader.js?v=1"></script></body></html>
