@@ -28,7 +28,54 @@
 <!-- 3 Major Market Drivers (Pillars) -->
 <div class="grid grid-cols-1 md:grid-cols-3 gap-space-xs relative z-10"><div id="body"></div></div>
 <!-- Sentiment & Order Flow Matrix -->
-<div class="pt-space-xs flex flex-col gap-space-sm relative z-10"><h2>시장 심리 · 투자자별 수급</h2><div id="flow"></div></div>
+<div class="pt-space-xs flex flex-col gap-space-sm relative z-10"><h2>시장 심리 · 투자자별 수급</h2><div class="grid grid-cols-1 md:grid-cols-12 gap-space-sm items-center bg-slate-50 border border-slate-200 p-space-md rounded-lg qty-matrix">
+<!-- Fear & Greed Dial -->
+<div class="md:col-span-4 flex items-center gap-space-md">
+<div class="relative w-16 h-16 flex items-center justify-center shrink-0">
+<svg class="w-16 h-16 -rotate-90" viewbox="0 0 36 36">
+<path class="text-slate-200" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+<path class="text-red-500" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="68, 100" stroke-linecap="round" stroke-width="3.5" visibility="hidden"></path>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="font-numeric-ticker-lg text-[16px] font-bold text-slate-900 leading-none">—</span>
+<span class="font-label-sm text-[9px] text-red-600 font-bold uppercase"></span>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-slate-500 font-medium">투자심리지수 (SSI)</span>
+<span class="font-headline-md text-[14px] text-slate-900 font-semibold">해당 회차 수치 미제공</span>
+<span class="font-body-xs text-body-xs text-slate-500"></span>
+</div>
+</div>
+<!-- Flow Ledgers -->
+<div class="md:col-span-8 grid grid-cols-3 gap-space-xs font-numeric-data">
+<div class="bg-white border border-slate-200 p-2 rounded flex flex-col shadow-xs" data-investor="외국인">
+<div class="flex items-center justify-between text-body-xs text-slate-500 font-medium">
+<span>외국인</span>
+<span class="text-red-600 font-bold"></span>
+</div>
+<span class="text-headline-md text-[15px] font-bold text-red-600 mt-0.5">—</span>
+<span class="font-label-sm text-[10px] text-slate-500">원문 수치 미제공</span>
+</div>
+<div class="bg-white border border-slate-200 p-2 rounded flex flex-col shadow-xs" data-investor="기관">
+<div class="flex items-center justify-between text-body-xs text-slate-500 font-medium">
+<span>기관</span>
+<span class="text-red-600 font-bold"></span>
+</div>
+<span class="text-headline-md text-[15px] font-bold text-red-600 mt-0.5">—</span>
+<span class="font-label-sm text-[10px] text-slate-500">원문 수치 미제공</span>
+</div>
+<div class="bg-white border border-slate-200 p-2 rounded flex flex-col shadow-xs" data-investor="개인">
+<div class="flex items-center justify-between text-body-xs text-slate-500 font-medium">
+<span>개인</span>
+<span class="text-blue-600 font-bold"></span>
+</div>
+<span class="text-headline-md text-[15px] font-bold text-blue-600 mt-0.5">—</span>
+<span class="font-label-sm text-[10px] text-slate-500">원문 수치 미제공</span>
+</div>
+</div>
+</div>
+<div id="flow"></div></div>
 </div>
 <!-- Real-Time Flash Feed (타임라인 속보 창) -->
 <div class="bg-white border border-slate-200 rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm"><h2>회차별 브리핑</h2><div id="timeline"></div></div>
@@ -47,4 +94,27 @@
 </div>
 </div></main></div>
 
-<script src="workspace.js"></script></body></html>
+<script src="workspace.js"></script><template id="phase-card"><button class="group relative flex flex-col p-space-sm rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 transition-all shadow-xs" type="button">
+<div class="flex items-center justify-between mb-0.5">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 font-medium" data-field="time"></span>
+<span class="material-symbols-outlined text-[15px] text-emerald-600">task_alt</span>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="font-headline-md text-[14px] text-slate-900 font-semibold" data-field="name"></span>
+<span class="font-label-sm text-label-sm text-slate-500" data-field="state"></span>
+</div>
+<p class="font-body-xs text-body-xs text-slate-500 line-clamp-1 mt-0.5" data-field="summary"></p>
+</button>
+</template><template id="feed-card"><button class="group flex items-start gap-space-sm p-space-sm rounded-lg bg-slate-50/70 border border-slate-200/60 hover:bg-slate-100 transition-colors cursor-pointer" type="button">
+<div class="flex flex-col items-center shrink-0 w-12 font-numeric-data-compact text-numeric-data-compact">
+<span class="text-red-600 font-bold" data-field="time"></span>
+<span class="px-1 rounded bg-red-100 text-red-600 text-[9px] font-bold mt-0.5" data-field="name"></span>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-body-md text-body-md text-slate-900 font-semibold group-hover:text-red-600 transition-colors truncate" data-field="summary"></span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[16px] text-slate-400 group-hover:text-slate-700 group-hover:translate-x-0.5 transition-all shrink-0">arrow_forward_ios</span>
+</button>
+</template></body></html>
