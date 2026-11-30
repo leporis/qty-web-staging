@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>투자 브리핑 | QTY Insight</title>
+<style>*{box-sizing:border-box}body{max-width:900px;margin:auto;padding:24px;background:#f7f6f0;color:#193e40;font:18px/1.65 system-ui,sans-serif}a{color:#155b53}nav{display:flex;gap:.5em;flex-wrap:wrap}nav a{padding:.25em .65em;border:1px solid #91aba2;border-radius:.3em}a[aria-current]{color:white;background:#195c52}ul{padding:0;list-style:none}li{padding:.6em 0;border-bottom:1px solid #c2cec7}article{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#48625a}</style>
+<header><a href="../">QTY Insight</a></header><main><h1>투자 브리핑</h1><nav aria-label="브리핑 유형"></nav><section id="view" aria-live="polite"></section></main>
+<script type="module">
+const rows=await fetch('./posts.json').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>null);
+const nav=document.querySelector('nav'),view=document.querySelector('#view');
+function element(tag,value,parent){const n=document.createElement(tag);n.textContent=value;parent.append(n);return n}
+function link(label,href,parent){const a=element('a',label,parent);a.href=href;return a}
+function render(){nav.replaceChildren();view.replaceChildren();if(!rows){element('p','게시글을 불러오지 못했습니다. 새로고침해 주세요.',view);return}
+const params=new URLSearchParams(location.hash.slice(1)),post=rows.find(x=>x.id===params.get('post')),category=post?.category||params.get('tab')||'전체';
+for(const c of ['전체','장전','장중','섹터 모멘텀','장마감','야간','사전관찰']){const a=link(c,'#tab='+encodeURIComponent(c),nav);if(c===category)a.setAttribute('aria-current','page')}
+if(post){element('h2',post.title,view);const article=element('article','',view);let start=0;
+for(const match of post.body.matchAll(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g)){article.append(post.body.slice(start,match.index));link(match[1],match[2],article);start=match.index+match[0].length}
+article.append(post.body.slice(start));link('목록으로','#tab='+encodeURIComponent(category),view);return}
+const filtered=rows.filter(x=>category==='전체'||x.category===category);element('p',filtered.length+'건',view);const ul=element('ul','',view);for(const x of filtered){link(x.title,'#post='+x.id,element('li','',ul))}}
+render();addEventListener('hashchange',render);
+</script></html>
