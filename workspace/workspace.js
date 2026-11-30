@@ -15,12 +15,19 @@ async function market(){
   const select=p=>{date=p.title.slice(0,10);by('date').value=date;phase=p.category;id=p.id;render()};
   for(const [key,items] of [['timeline',rows],['side',daily],['archive',data.filter(p=>p.title.slice(0,10)<date).slice(0,6)]])by(key).replaceChildren(...items.map(p=>button(p.title,()=>select(p),current?.id===p.id)));
   put('meta',current?.title||'선택 회차 미발행');let paras=current?.body.split(/\n\s*\n/).filter(Boolean)||[];
-  put('headline',current?current.title.replace(/^\S+\s+\S+\s*/,'')+' 브리핑':'선택한 날짜에 발행된 회차가 없습니다.');
-  by('body').replaceChildren(...paras.map(s=>{const p=element('p','');for(const x of s.split(/(\[[^\]]+\]\(https?:\/\/[^)]+\))/g)){const m=x.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);if(m){const a=element('a',m[1]);a.href=m[2];p.append(a)}else p.append(x)}return p}));
-  for(const [k,pattern] of [['flow',/순매수|순매도|투자심리/],['sectors',/테마|업종|섹터/],['stocks',/삼성전자|하이닉스|종목/],['events',/경제지표|발표 예정|예정된|주요 일정/]]){
-   const excerpts=paras.filter(p=>pattern.test(p)&&!p.startsWith('[')).slice(0,2);
-   by(k).replaceChildren(...(excerpts.length?excerpts:['선택한 회차에 관련 원문이 없습니다.']).map(p=>element('p',p)));
+  const sentences=paras.flatMap(p=>p.split(/(?<=다[.!?])\s+/)).filter(t=>t.trim());
+  const lead=sentences.find(t=>t.length>22&&!t.startsWith('[')&&!t.startsWith('관측시각'));
+  put('headline',lead||current?.title||'선택한 날짜에 발행된 회차가 없습니다.');
+  const used=new Set([lead]);
+  for(const [k,pattern] of [['flow',/순매수|순매도|투자심리/],['events',/경제지표|발표 예정|예정된|주요 일정/],['sectors',/테마|업종|섹터/],['stocks',/삼성전자|하이닉스|로보틱스|지니언스|엑스게이트/]]){
+   const excerpts=sentences.filter(t=>!used.has(t)&&pattern.test(t)&&!t.startsWith('[')).slice(0,3);
+   excerpts.forEach(t=>used.add(t));
+   by(k).replaceChildren(...(excerpts.length?excerpts:['이 회차에 해당 관측 없음']).map(t=>element('p',t)));
   }
+  const full=document.createElement('details');full.append(element('summary','브리핑 원문 전체 보기'));
+  paras.forEach(t=>full.append(element('p',t)));
+  by('body').replaceChildren(...sentences.filter(t=>!used.has(t)&&!t.startsWith('[')).slice(0,3).map(t=>element('p',t)),full);
+
  }
  async function load(){
   const seq=++loadID;let v,label;
@@ -42,7 +49,11 @@ async function accounts(){
  let source={},qb=null,qd=null,proof=null,marks={},stamp='',active='큐비',filter='';
  const names=['큐비','큐로 · owned','큐로 · inverse','큐디 · 단기','큐디 · 중기','큐디 · 장기'];
  function render(){
-  by('tabs').replaceChildren(...names.map(n=>button(n,()=>{active=n;filter='';render()},n===active)));
+  by('tabs').replaceChildren(...names.map(n=>{
+   const b=button(n,()=>{active=n;filter='';render()},n===active);
+   const label=n==='큐비'?money(qb?.account?.cash??source.qb?.cash):n.startsWith('큐로')?money(proof?.account?.[n.split(' · ')[1]]?.cash):(qd?'사전검증 · 후보 '+qd.rows.filter(r=>r.period===n.split(' · ')[1]).length+'건':'자료 미수신');
+   b.append(element('small',label));return b
+  }));
   let cash=null,hold=[],fills=[],time='',origin='',note='',detail='',history='',allocation='';
   if(active==='큐비'){
    const d=qb;cash=d?.account?.cash??source.qb?.cash;origin=d?'QTY 큐비 일별 원장':source.qb?'큐비 계좌 적용 결과 영수증':'운영 원장 미수신';
@@ -59,13 +70,23 @@ async function accounts(){
   }else{
    const period=active.split(' · ')[1];origin=qd?'큐디 R3 사전검증 후보 원장':'운영 원장 미수신';time=qd?.market||'';note=qd?.message||'운영 원장 미수신';history=note;detail=qd?'해당 기간 진입 후보 '+qd.rows.filter(r=>r.period===period).length+'건 · 운영 전':'';
   }
-  put('side',origin);put('meta',active);put('asof',time);put('status',origin+(time?' · '+time:''));put('metrics','현금 '+money(cash));put('breakdown',detail);put('allocation',(allocation?allocation+' · ':'')+'검증된 누적 성과 시계열 미수신');
+  put('side',origin);put('meta',active);put('asof',time);put('status',origin+(time?' · '+time:''));put('metrics',active.startsWith('큐디')?'자동 체결 전':'현금 '+money(cash));put('breakdown',detail);put('allocation',(allocation?allocation+' · ':'')+'검증된 누적 성과 시계열 미수신');
   table('holdings',['종목명','코드','수량','평균매입가','평가단가','매입원가'],hold,note);put('total',hold.length?'원문 보유 '+hold.length+'종목':'');
+  if(active.startsWith('큐디')&&qd){
+   const rows=qd.rows.filter(r=>r.period===active.split(' · ')[1]);
+   by('asof').parentElement.querySelector('h2').textContent='진입 후보 · 청산 조건';
+   table('holdings',['종목','코드','진입 근거','청산 조건','판정'],rows.map(r=>[r.name,r.code,r.entry_basis,r.exit_condition,r.note]),'이 기간의 검증 원장에 등록된 후보가 없습니다.');
+  }else by('asof').parentElement.querySelector('h2').textContent='보유종목 잔고 평가';
   const control=document.createElement('input');control.type='search';control.placeholder='종목명 또는 코드';control.setAttribute('aria-label',control.placeholder);control.value=filter;by('filter').replaceChildren(control);
   function update(){table('trades',['종목명','코드','구분','수량','체결가','체결금액','비고'],fills.filter(row=>row.join(' ').includes(filter)),history)}
-  control.oninput=()=>{filter=control.value;update()};update();put('log',detail)
+  control.oninput=()=>{filter=control.value;update()};update();put('log',detail);
+  if(hosted&&!qb&&!proof&&!qd){
+   put('status','공개 화면 · 계좌 상세는 소유자 화면에서 확인하거나 원장 JSON을 여세요.');
+   const a=element('a','내 가상계좌 보기 · ChatGPT 로그인');a.href='https://qty-insight-market-workspace.yang-changmo.chatgpt.site/accounts.html';by('metrics').replaceChildren(a);
+   put('allocation','원장 연결 후 표시');put('breakdown','선택한 JSON은 이 브라우저에서만 읽습니다.')
+  }
  }
- if(!hosted){try{source=await jsonAt('receipts.json');proof=source.qro.ledger_proof;marks=source.marks;stamp=source.qro.finished_at;qd=source.qd}catch{}}
+ if(!hosted){try{source=await jsonAt('paper-snapshot.json');proof=source.qro.ledger_proof;marks=source.marks;stamp=source.qro.finished_at;qd=source.qd}catch{}}
  by('import').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());const dates=Object.keys(d).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();const v=d[dates.at(-1)]||d;
  if(v.account&&Array.isArray(v.account.positions)&&Array.isArray(v.transactions)&&v.trade_date){qb=v;active='큐비'}
  else if(d.ledger_proof?.account?.owned&&d.ledger_proof?.account?.inverse&&Array.isArray(d.ledger_proof.new_fills)){proof=d.ledger_proof;marks=d.state?.marks||{};stamp=d.finished_at;active=names[1]}
