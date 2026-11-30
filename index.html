@@ -2,7 +2,7 @@
 layout: null
 ---
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="qty-insight-publication" data-qtyi-view="home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,6 +28,9 @@ layout: null
     output { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; font-size: clamp(1.2rem, 3vw, 1.8rem) }
     footer { border-top: 1px solid #a6b6ac; font-size: .94rem }
   </style>
+
+<link rel="stylesheet" href="assets/qty-insight-design-tokens.css?v=ce3f044da41f889d">
+<link rel="stylesheet" href="assets/qty-insight-publication.css?v=ce3f044da41f889d">
 </head>
 <body>
   <div class="page">
@@ -36,7 +39,7 @@ layout: null
       <h1 lang="en">QTY INSIGHT</h1>
       <p class="description">데이터 기반 종합 투자 분석 플랫폼</p>
       <p class="slogan">시장을 읽고, 기업을 발견하고, 근거로 판단하다.</p>
-      <nav aria-label="주 메뉴"><a href="briefings/">투자 브리핑 게시판</a></nav>
+      <nav aria-label="주 메뉴"><a class="qtyi-added-route" href="workspace/">종합 시황 브리핑</a><a href="briefings/">투자 브리핑 게시판</a><a class="qtyi-added-route" href="workspace/accounts.html">가상계좌 관리</a><a class="qtyi-added-route" href="research/">연구보고서</a></nav>
       <section aria-labelledby="research-heading">
         <h2 id="research-heading">연구보고서</h2>
         <time datetime="2026-11-29">2026.11.29</time>

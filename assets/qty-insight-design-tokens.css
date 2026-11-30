@@ -1,0 +1,19 @@
+/* QTY_INSIGHT_SHARED_TOKENS_V2 — source-bound candidate; no global :root. */
+:is(#page-qb,#page-qd,#page-qro,.qty-insight-publication) {
+  --qtyi-panel:#FFFFFF;
+  --qtyi-canvas:#F8FAFC;
+  --qtyi-subtle:#F1F5F9;
+  --qtyi-border:#E2E8F0;
+  --qtyi-text:#0F172A;
+  --qtyi-muted:#64748B;
+  --qtyi-rise:#DC2626;
+  --qtyi-fall:#2563EB;
+  --qtyi-success:#10B981;
+  --qtyi-radius:4px;
+  --qtyi-gap:8px;
+  --qtyi-font:Inter, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  --qtyi-numeric:'JetBrains Mono', Inter, 'Malgun Gothic', monospace;
+  --qtyi-body:13px;
+  --qtyi-label:12px;
+  --qtyi-title:24px;
+}

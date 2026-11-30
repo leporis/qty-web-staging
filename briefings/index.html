@@ -1,6 +1,8 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>투자 브리핑 | QTY Insight</title>
+<!doctype html><html lang="ko" class="qty-insight-publication" data-qtyi-view="briefing-list"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>투자 브리핑 | QTY Insight</title>
 <style>*{box-sizing:border-box}body{max-width:900px;margin:auto;padding:24px;background:#f7f6f0;color:#193e40;font:18px/1.65 system-ui,sans-serif}a{color:#155b53}nav{display:flex;gap:.5em;flex-wrap:wrap}nav a{padding:.25em .65em;border:1px solid #91aba2;border-radius:.3em}a[aria-current]{color:white;background:#195c52}ul{padding:0;list-style:none}li{padding:.6em 0;border-bottom:1px solid #c2cec7}article{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#48625a}</style>
-<header><a href="../">QTY Insight</a></header><main><h1>투자 브리핑</h1><nav aria-label="브리핑 유형"></nav><section id="view" aria-live="polite"></section></main>
+<link rel="stylesheet" href="../assets/qty-insight-design-tokens.css?v=ce3f044da41f889d">
+<link rel="stylesheet" href="../assets/qty-insight-publication.css?v=ce3f044da41f889d">
+<header><a href="../">QTY Insight</a><div class="qtyi-routebar" role="navigation" aria-label="QTY Insight 주 메뉴"><a class="qtyi-added-route" href="../workspace/">종합 시황 브리핑</a><a class="qtyi-added-route" href="./" aria-current="page">투자 브리핑</a><a class="qtyi-added-route" href="../workspace/briefing-detail.html">회차별 원문</a><a class="qtyi-added-route" href="../workspace/accounts.html">가상계좌</a><a class="qtyi-added-route" href="../research/">연구보고서</a></div></header><main><h1>투자 브리핑</h1><nav aria-label="브리핑 유형"></nav><section id="view" aria-live="polite"></section></main>
 <script type="module">
 const rows=await fetch('./posts.json').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>null);
 const nav=document.querySelector('nav'),view=document.querySelector('#view');
