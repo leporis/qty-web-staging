@@ -46,6 +46,18 @@
   // The original switcher grows with the number of QTY accounts.
   const group=block('Virtual Account Multi'),extra=block('Account 5').cloneNode(true);group.append(extra);
   const extraText=[...extra.querySelectorAll('span')].filter(el=>!el.children.length&&!el.classList.contains('material-symbols-outlined'));
+  const ledger=block('Execution-Grade');
+  const cleanTable=document.createElement('div');cleanTable.className='qty-account-table';ledger.after(cleanTable);ledger.style.display='none';
+  function rows(columns,records,empty){
+   cleanTable.replaceChildren();
+   if(!records.length){const message=document.createElement('p');message.textContent=empty;cleanTable.append(message);return}
+   const table=document.createElement('table'),headers=table.createTHead().insertRow();
+   for(const name of columns){const th=document.createElement('th');th.textContent=name;headers.append(th)}
+   const body=table.createTBody();for(const record of records){const tr=body.insertRow();for(const value of record)tr.insertCell().textContent=value}
+   cleanTable.append(table)
+  }
+  function visible(node,on){node.style.display=on?'':'none'}
+  group.classList.add('qty-six-accounts');
   function render(){
    const v=data();common(v);
    history.replaceState(null,'','#'+keyList[active]);
@@ -79,6 +91,28 @@
    for(const i of [214,215,216,222]){const b=parent(i).closest('button');if(b)b.hidden=true;if(b)b.style.display='none'}
    if(a.candidates){nodes[82].nodeValue='진입 후보';nodes[83].nodeValue=String(a.candidates.length);nodes[84].nodeValue='종목';nodes[85].nodeValue='선별 기준일';nodes[86].nodeValue=a.day;
     nodes[87].nodeValue='청산 판정';nodes[88].nodeValue='대기';nodes[90].nodeValue='체결 상태';nodes[91].nodeValue='미체결'}
+   const candidates=Array.isArray(a.candidates);
+   rows(candidates?['종목명 · 코드','진입 근거','청산 조건','상태']:['종목코드','보유수량','평가단가','평가금액','비중'],
+     candidates?a.candidates.map(r=>[r.name+' · '+r.code,r.entry_basis,r.exit_condition,r.note]):
+     holds.map(([code,q],j)=>[code,fmt(q)+'주',fmt(s.marks[code]?.price)+'원',fmt(values[j])+'원',total?(100*values[j]/total).toFixed(2)+'%':'—']),
+     candidates?'이 기간에 선별된 후보가 없습니다.':known?'기준 시점에 보유한 종목이 없습니다.':'큐비 영수증에는 개별 보유종목이 수록되지 않았습니다.');
+   cleanTable.classList.toggle('candidate-table',candidates);
+   visible(block('Yield Trajectory'),false);
+   visible(block('Portfolio Asset'),!!total);
+   visible(block('Holdings Aggregate'),known&&holds.length>0);
+   visible(block('Ledger Financial'),!candidates&&known);
+   visible(block('Interactive Quick'),false);
+   visible(block('Principal &'),!candidates);
+   visible(block('Total Evaluated'),known||candidates);
+   visible(block('Total Evaluation'),candidates);
+   const board=block('Primary Asset');board.style.gridColumn=total?'':'1 / -1';
+   const cashCard=block('Principal &');cashCard.style.gridColumn=known?'':'1 / -1';
+   if(!known&&!candidates){nodes[95].nodeValue='영수증 체결 건수';nodes[96].nodeValue=String(a.count)+'건'}
+   const legend=block('Legend Indicators');for(const item of legend.children)visible(item,!!item.textContent.trim());
+   const fillsBlock=block('Execution Logs &');visible(fillsBlock,!candidates);
+   if(!filtered.length){const tr=block('Execution 1');for(const [j,td] of [...tr.cells].entries())visible(td,j===0);tr.cells[0].colSpan=tr.cells.length;tr.cells[0].classList.add('qty-empty-fill')}
+   else{const tr=block('Execution 1');for(const td of tr.cells)visible(td,true);tr.cells[0].colSpan=1;tr.cells[0].classList.remove('qty-empty-fill')}
+   block('Account 1').style.borderColor=active===0?'':'#dce3eb';block('Account 1').style.borderWidth=active===0?'2px':'1px';
   }render()
  }
  try{await accounts()}catch(e){document.body.replaceChildren();const link=document.createElement('a');link.href=detail;link.textContent='QTY 자료를 불러올 수 없습니다. 상세 화면 열기';document.body.append(link);console.error(e)}finally{document.documentElement.removeAttribute('data-pending')}
