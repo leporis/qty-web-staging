@@ -1,0 +1,114 @@
+{
+  "qb": {
+    "cash": 21889590,
+    "transactions": 27
+  },
+  "marks": {
+    "122630": {
+      "at": "2026-11-30T11:12:33+09:00",
+      "price": 53515.0
+    },
+    "233740": {
+      "at": "2026-11-30T11:12:33+09:00",
+      "price": 4812.5
+    }
+  },
+  "qro": {
+    "finished_at": "2026-11-30T11:12:47.133993+09:00",
+    "ledger_proof": {
+      "account": {
+        "inverse": {
+          "active": false,
+          "cash": 100000000,
+          "hold": {}
+        },
+        "owned": {
+          "active": true,
+          "cash": 90019048,
+          "hold": {
+            "122630": 93,
+            "233740": 1037
+          }
+        }
+      },
+      "new_fills": [
+        {
+          "code": "122630",
+          "mode": "owned",
+          "side": "BUY",
+          "filled": 93,
+          "price": 53525.0,
+          "executed_at": "2026-11-30T11:12:34.379868+09:00"
+        },
+        {
+          "code": "233740",
+          "mode": "owned",
+          "side": "BUY",
+          "filled": 1037,
+          "price": 4815.0,
+          "executed_at": "2026-11-30T11:12:34.379868+09:00"
+        }
+      ]
+    }
+  },
+  "qd": {
+    "market": "2026-11-27",
+    "message": "청산 조건 검증 후보 · 자동 체결 전",
+    "operational": false,
+    "accounts": {
+      "단기": {
+        "cash": null,
+        "positions": [],
+        "transactions": []
+      },
+      "장기": {
+        "cash": null,
+        "positions": [],
+        "transactions": []
+      },
+      "중기": {
+        "cash": null,
+        "positions": [],
+        "transactions": []
+      }
+    },
+    "rows": [
+      {
+        "code": "065680",
+        "name": "우주일렉트로",
+        "period": "중기",
+        "entry_basis": "FTV · 큐티의 ‘저평가 기업의 실적 회복’ 조건을 충족했습니다. + 주식소각 공시 (2026-11-17)",
+        "exit_condition": "FTV 동일 선별 조건 최신 재평가 미충족 / 주식소각 원 공시의 철회·취소 또는 실질 근거 훼손",
+        "exit_status": "WAIT",
+        "note": "6단계 통과 · 미체결"
+      },
+      {
+        "code": "085660",
+        "name": "차바이오텍",
+        "period": "단기",
+        "entry_basis": "60일 이동평균선 상향 돌파 + 주식소각 공시 (2026-11-25)",
+        "exit_condition": "60일 이동평균선 종가 하향 돌파 (복수 기준선은 각각 확인) / 주식소각 원 공시의 철회·취소 또는 실질 근거 훼손",
+        "exit_status": "WAIT",
+        "note": "6단계 통과 · 미체결"
+      },
+      {
+        "code": "122640",
+        "name": "예스티",
+        "period": "단기",
+        "entry_basis": "26일 기준선 상향 돌파 + 공급계약 공시 (2026-11-24)",
+        "exit_condition": "26일 기준선 종가 하향 돌파 (복수 기준선은 각각 확인) / 공급계약 원 공시의 철회·취소 또는 실질 근거 훼손",
+        "exit_status": "WAIT",
+        "note": "6단계 통과 · 미체결"
+      },
+      {
+        "code": "178320",
+        "name": "서진시스템",
+        "period": "단기",
+        "entry_basis": "26일 기준선 상향 돌파 + 공급계약 공시 (2026-11-25)",
+        "exit_condition": "26일 기준선 종가 하향 돌파 (복수 기준선은 각각 확인) / 공급계약 원 공시의 철회·취소 또는 실질 근거 훼손",
+        "exit_status": "WAIT",
+        "note": "6단계 통과 · 미체결"
+      }
+    ]
+  }
+}

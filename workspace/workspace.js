@@ -86,7 +86,7 @@ async function accounts(){
    put('allocation','원장 연결 후 표시');put('breakdown','선택한 JSON은 이 브라우저에서만 읽습니다.')
   }
  }
- if(!hosted){try{source=await jsonAt('paper-snapshot.json');proof=source.qro.ledger_proof;marks=source.marks;stamp=source.qro.finished_at;qd=source.qd}catch{}}
+ {try{source=await jsonAt('paper-snapshot.json');proof=source.qro.ledger_proof;marks=source.marks;stamp=source.qro.finished_at;qd=source.qd}catch{}}
  by('import').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());const dates=Object.keys(d).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();const v=d[dates.at(-1)]||d;
  if(v.account&&Array.isArray(v.account.positions)&&Array.isArray(v.transactions)&&v.trade_date){qb=v;active='큐비'}
  else if(d.ledger_proof?.account?.owned&&d.ledger_proof?.account?.inverse&&Array.isArray(d.ledger_proof.new_fills)){proof=d.ledger_proof;marks=d.state?.marks||{};stamp=d.finished_at;active=names[1]}
