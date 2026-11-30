@@ -3,7 +3,7 @@
 // Both the design sample and the QTY adapter use these same nodes.
 (async function(){
  const keyList=['qb','qro-owned','qro-inverse','qd-short','qd-medium','qd-long'];
- const detail='account-detail.html';
+ const detail='account-detail.html',QD=window.QTYQDView;
  const nodes=[],blocks=new Map(),walker=document.createTreeWalker(document.body,NodeFilter.SHOW_COMMENT);
  while(walker.nextNode()){
   const comment=walker.currentNode,key=comment.data.trim();
@@ -42,19 +42,21 @@
   const owner=Number(new URLSearchParams(location.search).get('owner'));
   const initial=keyList.indexOf(location.hash.slice(1));
   let active=initial>=0?initial:([0,1,3][owner]??0),search='',side='';
-  const accounts=[{name:'큐비',cash:s.qb.cash,count:s.qb.transactions,origin:'큐비 운영 영수증',day:'2026-11-30'},...['owned','inverse'].map(mode=>({name:'큐로 · '+mode,...proof.account[mode],fills:proof.new_fills.filter(f=>f.mode===mode),origin:'큐로 모의체결 영수증',day:s.qro.finished_at.slice(0,10)})),...['단기','중기','장기'].map(period=>({name:'큐디 · '+period,candidates:s.qd.rows.filter(r=>r.period===period),origin:'큐디 사전검증 후보',day:s.qd.market}))];
+  const accounts=[{name:'큐비',cash:s.qb.cash,count:s.qb.transactions,origin:'큐비 운영 영수증',day:'2026-11-30'},...['owned','inverse'].map(mode=>({name:'큐로 · '+mode,...proof.account[mode],fills:proof.new_fills.filter(f=>f.mode===mode),origin:'큐로 모의체결 영수증',day:s.qro.finished_at.slice(0,10)})),...['단기','중기','장기'].map(period=>{const qa=QD.account(s.qd,period);return qa?{name:'큐디 · '+period,qdAccount:qa,cash:qa.cash,hold:Object.fromEntries(qa.positions.map(p=>[p.code,p.quantity])),fills:qa.transactions.map(t=>({...t,filled:t.quantity})),origin:QD.origin(s.qd),day:QD.stamp(s.qd)}:{name:'큐디 · '+period,candidates:(s.qd?.rows||[]).filter(r=>r.period===period),origin:'큐디 사전검증 후보',day:s.qd?.market||'—'}})];
   // The original switcher grows with the number of QTY accounts.
   const group=block('Virtual Account Multi'),extra=block('Account 5').cloneNode(true);group.append(extra);
   const extraText=[...extra.querySelectorAll('span')].filter(el=>!el.children.length&&!el.classList.contains('material-symbols-outlined'));
   const ledger=block('Execution-Grade');
   const cleanTable=document.createElement('div');cleanTable.className='qty-account-table';ledger.after(cleanTable);ledger.style.display='none';
-  function rows(columns,records,empty){
-   cleanTable.replaceChildren();
-   if(!records.length){const message=document.createElement('p');message.textContent=empty;cleanTable.append(message);return}
+  const originalFills=block('Execution 1').closest('table'),qdFills=document.createElement('div');qdFills.className='qty-account-table candidate-table qd-ledger-table';originalFills.after(qdFills);qdFills.hidden=true;
+  const qdNote=document.createElement('p');qdNote.className='qd-snapshot-note';block('Title Row').after(qdNote);qdNote.hidden=true;
+  function rows(columns,records,empty,dest=cleanTable){
+   dest.replaceChildren();
+   if(!records.length){const message=document.createElement('p');message.textContent=empty;dest.append(message);return}
    const table=document.createElement('table'),headers=table.createTHead().insertRow();
    for(const name of columns){const th=document.createElement('th');th.textContent=name;headers.append(th)}
    const body=table.createTBody();for(const record of records){const tr=body.insertRow();for(const value of record)tr.insertCell().textContent=value}
-   cleanTable.append(table)
+   dest.append(table)
   }
   function visible(node,on){node.style.display=on?'':'none'}
   group.classList.add('qty-six-accounts');
@@ -62,26 +64,27 @@
    const v=data();common(v);
    history.replaceState(null,'','#'+keyList[active]);
    document.querySelectorAll('a[href="account-detail.html"]').forEach(a=>a.href=detail+location.hash);
-   const a=accounts[active],holds=Object.entries(a.hold||{}),known=!!a.hold,values=holds.map(([code,q])=>q*s.marks[code]?.price),stock=known&&values.every(Number.isFinite)?values.reduce((x,y)=>x+y,0):null;
-   const total=Number.isFinite(stock)&&Number.isFinite(a.cash)?a.cash+stock:null,weight=total?100*stock/total:null;
+   const a=accounts[active],qa=a.qdAccount,qs=qa?QD.summary(s.qd,qa):null,holds=Object.entries(a.hold||{}),known=!!a.hold,marks=qa?Object.fromEntries(qa.positions.map(p=>[p.code,{price:QD.mark(s.qd,p)??undefined}])):s.marks,values=holds.map(([code,q])=>q*marks[code]?.price),stock=qa?qs.stock:known&&values.every(Number.isFinite)?values.reduce((x,y)=>x+y,0):null;
+   const total=qa?qs.nav:Number.isFinite(stock)&&Number.isFinite(a.cash)?a.cash+stock:null,weight=total?100*stock/total:null;
+   qdNote.hidden=!qa;qdNote.textContent=qa?QD.note(s.qd,qa):'';
    put(v,41,'QTY 가상매매',original[42],a.origin,'원장 유형',a.candidates?'사전검증':'모의계좌','기준일',a.day);
-   accounts.forEach((x,j)=>{const value=fmt(x.cash),desc=x.candidates?'후보 '+x.candidates.length+'건':'현금 잔고';const el=j===5?extra:block('Account '+(j+1));if(j===5){[x.name,'사전검증',value,desc].forEach((v,k)=>{if(extraText[k])extraText[k].textContent=v})}else{put(v,[50,55,60,65,70][j],x.name,j<3?'모의계좌':'사전검증',value,desc)}el.style.outline=j===active?'2px solid #334155':'';el.setAttribute('aria-pressed',String(j===active));click(el,()=>{active=j;side='';search='';render()})});
+   accounts.forEach((x,j)=>{const value=fmt(x.cash),desc=x.candidates?'후보 '+x.candidates.length+'건':'현금 잔고';const el=j===5?extra:block('Account '+(j+1));if(j===5){[x.name,x.candidates?'사전검증':'모의계좌',value,desc].forEach((v,k)=>{if(extraText[k])extraText[k].textContent=v})}else{put(v,[50,55,60,65,70][j],x.name,x.candidates?'사전검증':'모의계좌',value,desc)}el.style.outline=j===active?'2px solid #334155':'';el.setAttribute('aria-pressed',String(j===active));click(el,()=>{active=j;side='';search='';render()})});
    v[48]=active===0?'선택':'';put(v,75,'원장 상세');action(75,gotoDetail);action(76,gotoDetail);put(v,77,'QTY 모의원장',a.name,a.day,'출처',a.origin);
-   put(v,82,'총 평가금액',fmt(total),'원','산정 기준','보유 평가액 + 현금','총 평가손익','—','','실현손익','—','현금 잔고',fmt(a.cash),'원','보유주식 평가액',fmt(stock));
+   put(v,82,'총 평가금액',fmt(total),'원','산정 기준','보유 평가액 + 현금','총 평가손익',qa?fmt(qs.pnl):'—','','실현손익',qa?fmt(qs.realized):'—','현금 잔고',fmt(a.cash),'원','보유주식 평가액',fmt(stock));
    const weightBar=block('Ledger Financial').querySelector('[class*="72.67%"]');if(weightBar)weightBar.style.width=(weight??0)+'%';
    put(v,97,'투자원금','—','체결 건수',a.count??a.fills?.length??'—','보유 종목',known?holds.length+'종목':'—','주식 자산 비중',weight===null?'—':weight.toFixed(2)+'%');
    for(const [i,t] of [[106,'큐비'],[108,'큐로'],[110,'큐디'],[112,'원장 상세']]){v[i]=t;action(i,i===112?gotoDetail:()=>{active={106:0,108:1,110:3}[i];render()})}
-   put(v,113,'포트폴리오 비중 · 성과 추이',a.day);holds.slice(0,4).forEach(([code],j)=>{v[115+j]=code+' '+(100*values[j]/total).toFixed(2)+'%'});v[119]=total?'현금 '+(100*a.cash/total).toFixed(2)+'%':'비중 미제공';
+   put(v,113,'포트폴리오 비중 · 성과 추이',a.day);holds.slice(0,4).forEach(([code],j)=>{v[115+j]=total&&Number.isFinite(values[j])?code+' '+(100*values[j]/total).toFixed(2)+'%':''});v[119]=total?'현금 '+(100*a.cash/total).toFixed(2)+'%':'비중 미제공';
    put(v,120,'누적 자산 추이','시계열 미제공','',a.origin);disableDecoration(block('Yield Trajectory').querySelector('svg'));
    const meter=block('Inline Visual').firstElementChild;if(meter){[...meter.children].forEach((el,j)=>{el.style.width=total?((j===4?a.cash:values[j]||0)*100/total)+'%':'0%'})}
    put(v,125,a.candidates?'진입 후보와 청산 조건':'보유종목 잔고 평가',a.candidates?a.candidates.length+'개 후보':known?holds.length+'종목':'상세 미수신',a.day);action(128,()=>location.reload());
    for(let i=129;i<=136;i++)v[i]=original[i];v[137]='원장 유형';if(a.candidates)put(v,129,'종목명 / 코드','기간','진입 근거','청산 조건','판정','','','','상태');
    const positions=a.candidates||holds;
-   for(let j=0;j<Math.max(1,positions.length)&&j<4;j++){const i=138+16*j;if(a.candidates&&positions[j]){const r=positions[j];put(v,i,r.name,r.code,r.period,'',r.entry_basis,'',r.exit_condition,'',r.note);v[i+14]='검증 전'}else if(positions[j]){const [code,q]=positions[j];put(v,i,code,'ETF',q,'주','—','',fmt(s.marks[code]?.price),'원',fmt(values[j]),'원','—','','—',total?(100*values[j]/total).toFixed(2)+'%':'—','모의','')}else put(v,i,known?'보유 없음':a.candidates?'후보 없음':'개별 잔고 미수신')}
+   for(let j=0;j<Math.max(1,positions.length)&&j<4;j++){const i=138+16*j;if(a.candidates&&positions[j]){const r=positions[j];put(v,i,r.name,r.code,r.period,'',r.entry_basis,'',r.exit_condition,'',r.note);v[i+14]='검증 전'}else if(qa&&positions[j]){const p=qa.positions[j];put(v,i,p.name,p.code,p.quantity,'주',QD.fmt(p.average_entry),'원',QD.fmt(QD.mark(s.qd,p)),'원',fmt(values[j]),'원','—','','—','—','모의','')}else if(positions[j]){const [code,q]=positions[j];put(v,i,code,'ETF',q,'주','—','',fmt(s.marks[code]?.price),'원',fmt(values[j]),'원','—','','—',total?(100*values[j]/total).toFixed(2)+'%':'—','모의','')}else put(v,i,known?'보유 없음':a.candidates?'후보 없음':'개별 잔고 미수신')}
    showRows('Row ',Math.max(1,positions.length),4);put(v,202,'보유 합계','매입원가','—','평가액',fmt(stock),'평가손익','—','수익률','—');
-   put(v,212,a.fills?'해당 영수증의 신규 체결':'체결 및 매매내역','기준일','','','','상세 조회');action(217,gotoDetail);const fills=a.fills||[],filtered=fills.filter(f=>(!side||f.side===side)&&(!search||f.code.includes(search)));
+   put(v,212,qa?'가상매매 거래 원장':a.fills?'해당 영수증의 신규 체결':'체결 및 매매내역','기준일','','','','상세 조회');action(217,gotoDetail);const fills=a.fills||[],filtered=fills.filter(f=>(!side||f.side===side)&&(!search||(qa?(f.name+' '+f.code).includes(search):f.code.includes(search))));
    put(v,219,'전체 '+(a.count??fills.length),a.count?'매수 미확인':'매수 '+fills.filter(f=>f.side==='BUY').length,a.count?'매도 미확인':'매도 '+fills.filter(f=>f.side==='SELL').length,'');for(const [j,x] of ['','BUY','SELL'].entries())action(219+j,()=>{side=x;render()});
-   for(let i=224;i<=231;i++)v[i]=original[i];filtered.forEach((f,j)=>{put(v,232+j*13,f.executed_at.slice(11,19),'',f.code,'ETF',f.side==='BUY'?'매수':'매도',f.filled,'주',fmt(f.price),'원',fmt(f.price*f.filled),'원','—','체결')});
+   for(let i=224;i<=231;i++)v[i]=original[i];filtered.slice(0,4).forEach((f,j)=>{put(v,232+j*13,f.executed_at.slice(11,19),'',qa?f.name:f.code,qa?f.code:'ETF',f.side==='BUY'?'매수':'매도',f.filled,'주',fmt(f.price),'원',fmt(qa?f.amount:f.price*f.filled),'원','—',qa?'모의':'체결')});
    if(!filtered.length)v[232]=a.count?'영수증에 개별 체결 미수록':'해당 체결 없음';showRows('Execution ',Math.max(1,filtered.length),4);put(v,286,a.origin+' · '+a.day,'영수증 체결',a.count??fills.length,'','');
    const input=document.querySelector('main input');if(input){input.value=search;input.oninput=()=>{search=input.value.trim();render()}}
    for(const el of document.querySelectorAll('tbody button'))el.disabled=true;
@@ -96,7 +99,9 @@
      candidates?a.candidates.map(r=>[r.name+' · '+r.code,r.entry_basis,r.exit_condition,r.note]):
      holds.map(([code,q],j)=>[code,fmt(q)+'주',fmt(s.marks[code]?.price)+'원',fmt(values[j])+'원',total?(100*values[j]/total).toFixed(2)+'%':'—']),
      candidates?'이 기간에 선별된 후보가 없습니다.':known?'기준 시점에 보유한 종목이 없습니다.':'큐비 영수증에는 개별 보유종목이 수록되지 않았습니다.');
-   cleanTable.classList.toggle('candidate-table',candidates);
+   if(qa)rows(QD.posHeaders,QD.posRows(s.qd,qa),'해당 계좌 보유종목 없음');
+   cleanTable.classList.toggle('candidate-table',candidates||!!qa);cleanTable.classList.toggle('qd-ledger-table',!!qa);
+   originalFills.style.display=qa?'none':'';qdFills.hidden=!qa;qdFills.replaceChildren();if(qa)rows(QD.tradeHeaders,QD.tradeRows(qa,search,side),'해당 거래 없음',qdFills);
    visible(block('Yield Trajectory'),false);
    visible(block('Portfolio Asset'),!!total);
    visible(block('Holdings Aggregate'),known&&holds.length>0);
@@ -104,7 +109,7 @@
    visible(block('Interactive Quick'),false);
    visible(block('Principal &'),!candidates);
    visible(block('Total Evaluated'),known||candidates);
-   visible(block('Total Evaluation'),candidates);
+   visible(block('Total Evaluation'),candidates||!!qa);
    const board=block('Primary Asset');board.style.gridColumn=total?'':'1 / -1';
    const cashCard=block('Principal &');cashCard.style.gridColumn=known?'':'1 / -1';
    if(!known&&!candidates){nodes[95].nodeValue='영수증 체결 건수';nodes[96].nodeValue=String(a.count)+'건'}
