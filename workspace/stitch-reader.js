@@ -38,7 +38,7 @@
  function showRows(key,count,max){for(let j=1;j<=max;j++){const el=block(key+j);if(el)el.hidden=j>count;if(el)el.style.display=j>count?'none':''}}
  function chooseRows(posts){return posts.filter(p=>typeof p.body==='string'&&typeof p.title==='string'&&typeof p.category==='string').sort((a,b)=>b.title.slice(0,16).localeCompare(a.title.slice(0,16)))}
  async function market(){
-  let posts;try{posts=await fetchJSON(location.hostname.endsWith('github.io')?'../briefings/posts.json':'https://raw.githubusercontent.com/leporis/qty-web-staging/main/briefings/posts.json')}catch{posts=await fetchJSON('posts.json')}
+  let posts;try{posts=await fetchJSON(location.hostname.endsWith('github.io')?'../briefings/posts.json':'https://raw.githubusercontent.com/leporis/qtyinsight/main/briefings/posts.json')}catch{posts=await fetchJSON('posts.json')}
   posts=chooseRows(posts);if(!posts.length)throw Error('empty');let selected=posts[0];const days=[...new Set(posts.map(dateOf))];
   const phases=['장전','장중','섹터 모멘텀','장마감','야간'];
   function render(){

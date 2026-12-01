@@ -49,8 +49,8 @@ async function market(){
  }
  async function load(){
   const seq=++loadID;let v,label;
-  try{v=await jsonAt(hosted?'../briefings/posts.json':'https://raw.githubusercontent.com/leporis/qty-web-staging/main/briefings/posts.json');label='QTY 게시 원문'}
-  catch{try{v=await jsonAt(hosted?'https://raw.githubusercontent.com/leporis/qty-web-staging/main/briefings/posts.json':'posts.json');label=hosted?'QTY 게시 원문':'배포 시점 보관본'}catch{if(seq===loadID)put('status','브리핑을 불러오지 못했습니다. 새로고침으로 다시 확인하세요.');return}}
+  try{v=await jsonAt(hosted?'../briefings/posts.json':'https://raw.githubusercontent.com/leporis/qtyinsight/main/briefings/posts.json');label='QTY 게시 원문'}
+  catch{try{v=await jsonAt(hosted?'https://raw.githubusercontent.com/leporis/qtyinsight/main/briefings/posts.json':'posts.json');label=hosted?'QTY 게시 원문':'배포 시점 보관본'}catch{if(seq===loadID)put('status','브리핑을 불러오지 못했습니다. 새로고침으로 다시 확인하세요.');return}}
   if(seq!==loadID)return;
   if(!Array.isArray(v)||!v.length||!v.every(p=>['id','title','body','category'].every(k=>typeof p[k]==='string'))){put('status','브리핑 원문 형식 확인 필요');return}
   data=v;const dates=[...new Set(data.map(p=>p.title.slice(0,10)))].sort().reverse();date=dates.includes(date)?date:dates[0];
