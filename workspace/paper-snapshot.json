@@ -53,14 +53,14 @@
   },
   "qd": {
   "market": "2026-11-27",
-  "last_cycle": "2026-12-01T11:30:02.376523+09:00",
-  "message": "발굴 최종 후보 0건 · 금회 모의 체결 0건 · 기존 큐로 모의 비용 편도 0.10% (실제 세금·수수료 아님)",
+  "last_cycle": "2026-12-01T13:45:02.378606+09:00",
+  "message": "발굴 최종 후보 0건 · 금회 모의 체결 0건 · 일부 원천 보류 · 기존 큐로 모의 비용 편도 0.10% (실제 세금·수수료 아님)",
   "operational": true,
   "order_execution": false,
   "policy": "QD_PAPER_R4_V1",
   "schema": "QTY_QD_PANEL_V1",
-  "recorded_at": "2026-12-01T11:30:02.376523+09:00",
-  "source_sha256": "c7fa62acb4216b9a74893e4e22c0cc0f5ec09f2c42de4094386bbfc472885805",
+  "recorded_at": "2026-12-01T13:45:02.378606+09:00",
+  "source_sha256": "cbfc2b80e4f28b029bda75dc8e489d833740b769b6649bc89ff7f26fbe294419",
   "retrospective": {
     "effective_at": "2026-11-30T09:00:00+09:00",
     "recorded_at": "2026-11-30T20:21:08.072716+09:00",
