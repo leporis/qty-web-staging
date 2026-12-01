@@ -44,7 +44,7 @@
   function render(){
    const v=data();common(v);const day=dateOf(selected),today=posts.filter(p=>dateOf(p)===day),sent=lines(selected),select=p=>{if(p){selected=p;render()}};
    put(v,43,day,new Intl.DateTimeFormat('ko-KR',{weekday:'long',timeZone:'UTC'}).format(new Date(day+'T00:00:00Z')));copy(v,46,47,48,50,54,56);
-   put(v,51,'공개 브리핑',clock(selected)+' KST');action(41,()=>select(posts.find(p=>dateOf(p)===days[Math.min(days.length-1,days.indexOf(day)+1)])));action(45,()=>select(posts.find(p=>dateOf(p)===days[Math.max(0,days.indexOf(day)-1)])));action(46,()=>select(posts.find(p=>dateOf(p)<day)));action(47,()=>select(posts[0]));action(48,()=>select(posts.find(p=>Date.parse(day)-Date.parse(dateOf(p))>=7*86400000)));action(50,gotoDetail);action(54,()=>print());action(56,()=>location.reload());
+   put(v,51,'공개 브리핑',clock(selected)+' KST');action(41,()=>select(posts.find(p=>dateOf(p)===days[Math.min(days.length-1,days.indexOf(day)+1)])));action(45,()=>select(posts.find(p=>dateOf(p)===days[Math.max(0,days.indexOf(day)-1)])));action(46,()=>select(posts.find(p=>dateOf(p)<day)));action(47,()=>select(posts[0]));action(48,()=>select(posts.find(p=>Date.parse(day)-Date.parse(dateOf(p))>=7*86400000)));v[50]='증시 캘린더';action(50,()=>location.assign('calendar.html?date='+encodeURIComponent(day)));action(54,()=>print());action(56,()=>location.reload());
    for(let j=0;j<5;j++){
     const p=today.find(p=>p.category===phases[j]),c=block((j+1)+'. '),time=clock(p),desc=lines(p)[0]||'발행 전';
     const specs=[[57,59,60,61],[62,64,66,67],[68,70,72,73],[74,76,77,78],[79,81,82,83]][j];
@@ -59,10 +59,12 @@
    put(v,116,'회차별 시장 브리핑',today.length+'건','전체','장전','장중','사전관찰');for(const [j,c] of ['전체','장전','장중','사전관찰'].entries())action(118+j,()=>c==='전체'?select(today[0]):select(today.find(p=>p.category===c)));
    [122,129,135,141].forEach((i,j)=>{const p=today[j];if(!p)return;put(v,i,clock(p),p.category,lines(p)[0]||p.title);v[[127,133,139,145][j]]=lines(p)[1]||'';click(block('Feed Item '+(j+1)),()=>select(p))});showRows('Feed Item ',today.length,4);
    const prev=posts.filter(p=>dateOf(p)<day);put(v,148,'이전 세션 브리핑',prev[0]?dateOf(prev[0]):'');for(const [j,idx] of [151,160].entries()){if(prev[j]){put(v,idx,prev[j].category,clock(prev[j]),lines(prev[j])[0]);click(block(j?'Morning Theme':'US Close'),()=>select(prev[j]))}}
-   const groups=[['Row ',169,5,5,/테마|업종|섹터/],['Stock ',198,6,5,/종목|하이닉스|삼성전자|로보틱스|지니언스/],['Event ',231,4,4,/발표 예정|경제지표|주요 일정/]];
-   put(v,167,'업종 · 테마 동향','원문 발췌');put(v,195,'종목 동향','원문 보기');action(196,()=>openText(selected));put(v,229,'주요 경제지표 · 일정');
-   for(const [key,start,step,max,pattern] of groups){const matches=sent.filter(x=>pattern.test(x)).slice(0,max);if(key==='Event ')v[230]=matches.length+'건';const items=matches.length?matches:['이 회차에 관련 관측 없음'];items.forEach((s,j)=>{put(v,start+step*j,key==='Event '?'KST':String(j+1),s);const bg=block(key+(j+1))?.querySelector('.absolute');disableDecoration(bg)});showRows(key,items.length,max)}
+   const groups=[['Row ',169,5,5,/테마|업종|섹터/],['Stock ',198,6,5,/종목|하이닉스|삼성전자|로보틱스|지니언스/]];
+   put(v,167,'업종 · 테마 동향','원문 발췌');put(v,195,'종목 동향','원문 보기');action(196,()=>openText(selected));put(v,229,'주요 경제지표 일정','공개 발행 기준');
+   for(const [key,start,step,max,pattern] of groups){const matches=sent.filter(x=>pattern.test(x)).slice(0,max);const items=matches.length?matches:['이 회차에 관련 관측 없음'];items.forEach((s,j)=>{put(v,start+step*j,String(j+1),s);const bg=block(key+(j+1))?.querySelector('.absolute');disableDecoration(bg)});showRows(key,items.length,max)}
    apply(v);
+   showRows('Event ',0,4);
+   const cal=block('Economic Calendar');if(window.QTYInsightEconomic)window.QTYInsightEconomic.panel(cal,day);else {nodes[230].nodeValue='공개 일정 연결 불가';}
   }render()
  }
  function openText(post){const d=document.createElement('dialog'),title=document.createElement('h2'),body=document.createElement('p'),close=document.createElement('button');title.textContent=post.title;body.textContent=post.body;body.style.whiteSpace='pre-wrap';close.textContent='닫기';close.onclick=()=>d.close();d.style.cssText='margin:auto;padding:20px;max-width:min(92vw,740px);max-height:85vh;overflow:auto';d.append(title,body,close);document.body.append(d);d.onclose=()=>d.remove();d.showModal()}
