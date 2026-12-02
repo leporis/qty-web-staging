@@ -3185,15 +3185,15 @@
     }
   },
   "qd": {
-    "market": "2026-11-30",
-    "last_cycle": "2026-12-02T10:40:03.268356+09:00",
-    "message": "발굴 최종 후보 0건 · 금회 모의 체결 0건 · 일부 원천 보류 · 기존 큐로 모의 비용 편도 0.10% (실제 세금·수수료 아님)",
+    "market": "2026-12-01",
+    "last_cycle": "2026-12-02T21:10:03.418265+09:00",
+    "message": "발굴 최종 후보 0건 · 금회 모의 체결 0건 · 기존 큐로 모의 비용 편도 0.10% (실제 세금·수수료 아님)",
     "operational": true,
     "order_execution": false,
     "policy": "QD_PAPER_R4_V1",
     "schema": "QTY_QD_PANEL_V1",
-    "recorded_at": "2026-12-02T10:40:03.268356+09:00",
-    "source_sha256": "e484c49e41afdcca1ac740c384b3f564ff36ea3ac3532943461182d77ac16418",
+    "recorded_at": "2026-12-02T21:10:03.418265+09:00",
+    "source_sha256": "ae6f7b2be4b11921d3595040ab04587ca4ff60b7c0b5155a5e6288e10989c9ae",
     "retrospective": {
       "effective_at": "2026-11-30T09:00:00+09:00",
       "recorded_at": "2026-11-30T20:21:08.072716+09:00",
@@ -3206,7 +3206,7 @@
     "accounts": {
       "단기": {
         "cash": 91035263,
-        "nav": 100215203,
+        "nav": 100014533,
         "realized_pnl": 0,
         "nav_history": [
           {
@@ -3215,6 +3215,14 @@
             "cash": 91035263,
             "positions": 3,
             "total_return_pct": 0.21520299999999715,
+            "realized_pnl": 0
+          },
+          {
+            "date": "2026-12-01",
+            "nav": 100014533,
+            "cash": 91035263,
+            "positions": 3,
+            "total_return_pct": 0.014533000000005458,
             "realized_pnl": 0
           }
         ],
@@ -3278,12 +3286,12 @@
             "quantity": 351,
             "average_entry": 8538.532763532763,
             "cost": 2997025,
-            "market_price": 8490,
-            "mark_asof": "2026-11-30",
+            "market_price": 8170,
+            "mark_asof": "2026-12-01",
             "entry_basis": "(60일 이동평균선 상향 돌파 + 상환전환우선주 상환에 따른 64,828주 소각 (보통주 주주환원 아님))",
             "exit_condition": "60일 이동평균선 종가 하향 돌파 (복수 기준선은 각각 확인) / 동일 원 공시의 전부 철회·취소 확인",
-            "exit_status": "UNKNOWN",
-            "note": "평가일 2026-11-30"
+            "exit_status": "NOT_MET",
+            "note": "평가일 2026-12-01"
           },
           {
             "code": "122640",
@@ -3291,12 +3299,12 @@
             "quantity": 121,
             "average_entry": 24774.752066115703,
             "cost": 2997745,
-            "market_price": 26150,
-            "mark_asof": "2026-11-30",
+            "market_price": 25100,
+            "mark_asof": "2026-12-01",
             "entry_basis": "(26일 기준선 상향 돌파 + 공급계약: G ENGINEERING,INC / Amkor向 eFurnace / 7,260,000,000원)",
             "exit_condition": "26일 기준선 종가 하향 돌파 (복수 기준선은 각각 확인) / 동일 원 공급계약의 전부 해지·철회 확인",
             "exit_status": "UNKNOWN",
-            "note": "평가일 2026-11-30"
+            "note": "평가일 2026-12-01"
           },
           {
             "code": "178320",
@@ -3304,12 +3312,12 @@
             "quantity": 86,
             "average_entry": 34534.5,
             "cost": 2969967,
-            "market_price": 35300,
-            "mark_asof": "2026-11-30",
+            "market_price": 35750,
+            "mark_asof": "2026-12-01",
             "entry_basis": "(26일 기준선 상향 돌파 + 공급계약: Bloom Energy Corporation / 고체산화물 연료전지(SOFC) 모듈 및 부품 생산 / 165,615,640,800원)",
             "exit_condition": "26일 기준선 종가 하향 돌파 (복수 기준선은 각각 확인) / 동일 원 공급계약의 전부 해지·철회 확인",
-            "exit_status": "UNKNOWN",
-            "note": "평가일 2026-11-30"
+            "exit_status": "NOT_MET",
+            "note": "평가일 2026-12-01"
           }
         ],
         "reference_pnl": 187323,
@@ -3327,6 +3335,14 @@
             "positions": 0,
             "total_return_pct": 0,
             "realized_pnl": 0
+          },
+          {
+            "date": "2026-12-01",
+            "nav": 100000000,
+            "cash": 100000000,
+            "positions": 0,
+            "total_return_pct": 0,
+            "realized_pnl": 0
           }
         ],
         "transactions": [],
@@ -3336,7 +3352,7 @@
       },
       "중기": {
         "cash": 97012015,
-        "nav": 100072635,
+        "nav": 100174125,
         "realized_pnl": 0,
         "nav_history": [
           {
@@ -3345,6 +3361,14 @@
             "cash": 97012015,
             "positions": 1,
             "total_return_pct": 0.07263500000000978,
+            "realized_pnl": 0
+          },
+          {
+            "date": "2026-12-01",
+            "nav": 100174125,
+            "cash": 97012015,
+            "positions": 1,
+            "total_return_pct": 0.17412500000000275,
             "realized_pnl": 0
           }
         ],
@@ -3374,12 +3398,12 @@
             "quantity": 199,
             "average_entry": 15015,
             "cost": 2987985,
-            "market_price": 15380,
-            "mark_asof": "2026-11-30",
+            "market_price": 15890,
+            "mark_asof": "2026-12-01",
             "entry_basis": "(FTV · 큐티의 ‘저평가 기업의 실적 회복’ 조건을 충족했습니다. + 기취득 보통주 자기주식 200,000주 소각)",
             "exit_condition": "FTV 동일 선별 조건 최신 재평가 미충족 / 동일 원 공시의 전부 철회·취소 확인",
             "exit_status": "NOT_MET",
-            "note": "평가일 2026-11-30"
+            "note": "평가일 2026-12-01"
           }
         ],
         "reference_pnl": 80595,
@@ -3392,7 +3416,7 @@
     "schema": "QTY_INSIGHT_REFERENCE_PERFORMANCE_V1",
     "asof": "2026-12-01",
     "kind": "REFERENCE_CLOSE_NOT_OPERATIONAL_MARK",
-    "source": "2026-12-01 가상매매 종가 대사 및 공개 정규장 가격 교차 확인. 운영 정본 미확정, 주문·청산 판정에 사용하지 않음.",
+    "source": "QTY 가격 정본 및 기존 날짜별 참고 평가 · 계좌별 평가일 기준 · 매매 판단과 별도",
     "accounts": {
       "qb": {
         "cash": 30530190,
@@ -3542,48 +3566,52 @@
             "cost": 2997000,
             "close": 6290
           }
-        ]
+        ],
+        "asof": "2026-12-01"
       },
       "qd-단기": {
         "cash": 91035263,
         "initial_capital": 100000000,
         "positions": [
           {
+            "close": 8170,
             "code": "085660",
-            "quantity": 351,
             "cost": 2997025,
-            "close": 8090
+            "quantity": 351
           },
           {
+            "close": 25100,
             "code": "122640",
-            "quantity": 121,
             "cost": 2997745,
-            "close": 24900
+            "quantity": 121
           },
           {
+            "close": 35750,
             "code": "178320",
-            "quantity": 86,
             "cost": 2969967,
-            "close": 35050
+            "quantity": 86
           }
-        ]
+        ],
+        "asof": "2026-12-01"
       },
       "qd-중기": {
         "cash": 97012015,
         "initial_capital": 100000000,
         "positions": [
           {
+            "close": 15890,
             "code": "065680",
-            "quantity": 199,
             "cost": 2987985,
-            "close": 15930
+            "quantity": 199
           }
-        ]
+        ],
+        "asof": "2026-12-01"
       },
       "qd-장기": {
         "cash": 100000000,
         "initial_capital": 100000000,
-        "positions": []
+        "positions": [],
+        "asof": "2026-12-01"
       }
     },
     "qb_sales": {
