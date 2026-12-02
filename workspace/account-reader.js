@@ -11,7 +11,8 @@
  const codes=new Set();
  for(const p of a.positions){if(!code(p.code)||codes.has(p.code)||!str(p.name)||!int(p.quantity)||!p.quantity||!int(p.cost)||!price(p.average_entry)||!(p.market_price===null||price(p.market_price))||!str(p.decision)||!str(p.note))return null;codes.add(p.code)}
  for(const t of d.transactions){if(!code(t.code)||!str(t.name)||!['매수','매도'].includes(t.side)||!int(t.quantity)||!t.quantity||!price(t.price)||!int(t.amount)||t.amount!==t.quantity*t.price||!str(t.note))return null}
- if(a.positions.reduce((s,p)=>s+p.cost,0)!==a.position_cost||d.transactions.filter(t=>t.side==='매도').reduce((s,t)=>s+t.amount,0)!==a.sale_proceeds||d.transactions.filter(t=>t.side==='매수').reduce((s,t)=>s+t.amount,0)!==a.purchase_amount||a.opening_cash+a.sale_proceeds-a.purchase_amount!==a.cash)return null;
+ if(!int(a.booked_costs??0)||d.transactions.some(t=>t.fee!=null&&!int(t.fee))||d.transactions.reduce((sum,t)=>sum+(t.fee??0),0)!==(a.booked_costs??0))return null;
+ if(a.positions.reduce((s,p)=>s+p.cost,0)!==a.position_cost||d.transactions.filter(t=>t.side==='매도').reduce((s,t)=>s+t.amount,0)!==a.sale_proceeds||d.transactions.filter(t=>t.side==='매수').reduce((s,t)=>s+t.amount,0)!==a.purchase_amount||a.opening_cash+a.sale_proceeds-a.purchase_amount-(a.booked_costs??0)!==a.cash)return null;
  return d;
 }
  const nodes=[],blocks=new Map(),walker=document.createTreeWalker(document.body,NodeFilter.SHOW_COMMENT);
@@ -87,7 +88,7 @@
    put(v,41,'QTY 가상매매',original[42],a.origin,'원장 유형',a.candidates?'사전검증':'모의계좌','기준일',a.day);
    accounts.forEach((x,j)=>{const value=fmt(x.cash),desc=x.unavailable?'원장 미연결':x.candidates?'후보 '+x.candidates.length+'건':'현금 잔고';const el=block('Account '+(j+1));put(v,[50,55,60,65,70][j],x.name,x.qro?'롱·숏 통합계좌':x.candidates?'사전검증':'모의계좌',value,desc);el.style.outline=j===active?'2px solid #334155':'';el.setAttribute('aria-pressed',String(j===active));click(el,()=>{active=j;side='';search='';render()})});
    v[48]=active===0?'선택':'';put(v,75,'원장 상세');action(75,gotoDetail);action(76,gotoDetail);put(v,77,'QTY 모의원장',a.name,a.day,'출처',a.origin);
-   put(v,82,qr||qbRef&&a.qbLedger?'총 평가금액 (참고)':'총 평가금액',fmt(total),'원','평가 기준',valuationDate,'누적손익 / 수익률'+(a.qbLedger?' (비용 전)':''),P.signed(result?.cumulative),P.pct(result?.cumulativeRate),a.qbLedger?'당일 실현손익 (비용 전)':'누적 실현손익',P.signed(br?.pnl??qs?.realized),'현금 잔고',fmt(a.cash),'원','보유주식 평가액',fmt(stock));
+   put(v,82,qr||qbRef&&a.qbLedger?'총 평가금액 (참고)':'총 평가금액',fmt(total),'원','평가 기준',valuationDate,'누적손익 / 수익률'+(a.qbLedger?(s.qb?.history?.some(h=>h.transactions.some(t=>Number.isFinite(t.fee)&&t.fee>0))?' (기록 비용 반영)':' (비용 전)'):''),P.signed(result?.cumulative),P.pct(result?.cumulativeRate),a.qbLedger?'당일 실현손익 (비용 전)':'누적 실현손익',P.signed(br?.pnl??qs?.realized),'현금 잔고',fmt(a.cash),'원','보유주식 평가액',fmt(stock));
    const weightBar=block('Ledger Financial').querySelector('[class*="72.67%"]');if(weightBar)weightBar.style.width=(weight??0)+'%';
    put(v,97,'투자원금',fmt(initialCapital),'체결 건수',a.count??a.fills?.length??'—','보유 종목',known?holds.length+'종목':'—','주식 자산 비중',weight===null?'—':weight.toFixed(2)+'%');
    for(const [i,t] of [[106,'큐비'],[108,'큐로'],[110,'큐디'],[112,'원장 상세']]){v[i]=t;action(i,i===112?gotoDetail:()=>{active={106:0,108:1,110:2}[i];render()})}

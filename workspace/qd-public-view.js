@@ -12,9 +12,10 @@ window.QTYPaperReturns=(()=>{
  function ref(perf,key,positions,cash){
   if(perf?.schema!=='QTY_INSIGHT_REFERENCE_PERFORMANCE_V1'||perf.kind!=='REFERENCE_CLOSE_NOT_OPERATIONAL_MARK'||!day(perf.asof))return null;
   const v=perf.accounts?.[key];if(!v||v.cash!==cash||!positive(v.initial_capital)||!Array.isArray(positions)||!Array.isArray(v.positions)||positions.length!==v.positions.length)return null;
+  const asof=v.asof??perf.asof;if(!day(asof)||asof>perf.asof)return null;
   const marks=new Map(v.positions.map(p=>[p.code,p]));if(marks.size!==v.positions.length||new Set(positions.map(p=>p.code)).size!==positions.length)return null;
   for(const p of positions){const m=marks.get(p.code);if(!m||!integer(p.quantity)||p.quantity===0||!positive(p.cost)||m.quantity!==p.quantity||m.cost!==p.cost||!positive(m.close))return null}
-  return {asof:perf.asof,initial:v.initial_capital,marks,reference:true};
+  return {asof,initial:v.initial_capital,marks,reference:true};
  }
  const mark=(r,p)=>r?.marks?.get(p.code)?.close??null;
  function position(p,price){const value=positive(price)&&integer(p.quantity)?price*p.quantity:null;const pnl=finite(value)&&positive(p.cost)?value-p.cost:null;return {value,pnl,rate:finite(pnl)?100*pnl/p.cost:null};}
@@ -34,7 +35,14 @@ window.QTYPaperReturns=(()=>{
  function qbPositions(d,r){return d.account.positions.map(p=>{const price=mark(r,p),v=position(p,price);return [p.name,fmt(p.quantity),fmt(p.average_entry),fmt(p.cost),fmt(price),fmt(v.value),signed(v.pnl),pct(v.rate),r?.asof||'미확인',p.decision||'—',p.note||'—']});}
  const qbTradeHeaders=['거래일','종목명','구분','수량','매수가 / 매도가','거래금액','매도분 매입원가','실현손익 (비용 전)','실현수익률 (비용 전)','비고'];
  function qbTrades(d,perf,search='',side=''){return d.transactions.filter(t=>(!side||(t.side==='매수'?'BUY':'SELL')===side)&&(!search||(t.name+' '+t.code).includes(search))).map(t=>{const v=qbSale(d,t,perf);return [d.trade_date,t.name,t.side,fmt(t.quantity),fmt(t.price),fmt(t.amount),fmt(v?.cost),signed(v?.pnl),pct(v?.rate),t.note||'—']});}
- return Object.freeze({fmt,signed,pct,ref,mark,position,summary,qbSale,qbRealized,qbHeaders,qbPositions,qbTradeHeaders,qbTrades});
+ function qbHistoryRows(q,perf,search=''){
+  const d=q?.ledger,h=q?.history;if(!d)return [];
+  const fallback=()=>qbTrades(d,perf,search);
+  if(!Array.isArray(h)||!h.length||h.at(-1)?.trade_date!==d.trade_date||JSON.stringify(h.at(-1)?.transactions)!==JSON.stringify(d.transactions))return fallback();
+  if(!h.every((x,i)=>day(x.trade_date)&&(!i||x.trade_date>h[i-1].trade_date)&&Array.isArray(x.transactions)&&Array.isArray(x.sale_costs)&&x.transactions.every(t=>typeof t.name==='string'&&typeof t.code==='string'&&['매수','매도'].includes(t.side)&&integer(t.quantity)&&t.quantity>0&&positive(t.price)&&t.amount===t.quantity*t.price)))return fallback();
+  return h.slice().reverse().flatMap(x=>qbTrades(x,{qb_sales:{trade_date:x.trade_date,rows:x.sale_costs}},search));
+ }
+ return Object.freeze({fmt,signed,pct,ref,mark,position,summary,qbSale,qbRealized,qbHeaders,qbPositions,qbTradeHeaders,qbTrades,qbHistoryRows});
 })();
 
 window.QTYQDView=(()=>{

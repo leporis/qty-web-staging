@@ -13,7 +13,8 @@ function qbPublished(q){
  const codes=new Set();
  for(const p of a.positions){if(!code(p.code)||codes.has(p.code)||!str(p.name)||!int(p.quantity)||!p.quantity||!int(p.cost)||!price(p.average_entry)||!(p.market_price===null||price(p.market_price))||!str(p.decision)||!str(p.note))return null;codes.add(p.code)}
  for(const t of d.transactions){if(!code(t.code)||!str(t.name)||!['매수','매도'].includes(t.side)||!int(t.quantity)||!t.quantity||!price(t.price)||!int(t.amount)||t.amount!==t.quantity*t.price||!str(t.note))return null}
- if(a.positions.reduce((s,p)=>s+p.cost,0)!==a.position_cost||d.transactions.filter(t=>t.side==='매도').reduce((s,t)=>s+t.amount,0)!==a.sale_proceeds||d.transactions.filter(t=>t.side==='매수').reduce((s,t)=>s+t.amount,0)!==a.purchase_amount||a.opening_cash+a.sale_proceeds-a.purchase_amount!==a.cash)return null;
+ if(!int(a.booked_costs??0)||d.transactions.some(t=>t.fee!=null&&!int(t.fee))||d.transactions.reduce((sum,t)=>sum+(t.fee??0),0)!==(a.booked_costs??0))return null;
+ if(a.positions.reduce((s,p)=>s+p.cost,0)!==a.position_cost||d.transactions.filter(t=>t.side==='매도').reduce((s,t)=>s+t.amount,0)!==a.sale_proceeds||d.transactions.filter(t=>t.side==='매수').reduce((s,t)=>s+t.amount,0)!==a.purchase_amount||a.opening_cash+a.sale_proceeds-a.purchase_amount-(a.booked_costs??0)!==a.cash)return null;
  return d;
 }
 function table(id,cols,rows,empty){
@@ -41,7 +42,7 @@ async function accounts(){
   let cash=null,hold=[],fills=[],time='',origin='',note='',detail='',history='',allocation='';
   if(active==='큐비'){
    const d=qb;cash=d?.account?.cash??source.qb?.cash;origin=d?(d.source==='GOOGLE_DRIVE_DIRECT'?'큐비 · Google Drive 원장':'QTY 큐비 일별 원장'):source.qb?'큐비 계좌 적용 결과 영수증':'운영 원장 미수신';
-   time=d?.trade_date||(source.qb?'2026-11-30 · 실행 영수증':'');detail=d?'거래내역 '+(d.transactions?.length??'미제공')+'건'+(d.source==='GOOGLE_DRIVE_DIRECT'?' · '+(br?br.asof+' 정규장 참고 종가 · 운영 정본 미확정 · 비용 전':'정규장 종가 미확정 · 평가손익 유보'):''):source.qb?'영수증 집계 '+source.qb.transactions+'건 · 개별 거래 미수록':'';
+   time=d?.trade_date||(source.qb?'2026-11-30 · 실행 영수증':'');detail=d?'거래내역 '+(d===source.qb?.ledger?P.qbHistoryRows(source.qb,source.display_performance).length:(d.transactions?.length??'미제공'))+'건'+(d.source==='GOOGLE_DRIVE_DIRECT'?' · '+(br?br.asof+' 정규장 참고 종가 · 운영 정본 미확정 · 비용 전':'정규장 종가 미확정 · 평가손익 유보'):''):source.qb?'영수증 집계 '+source.qb.transactions+'건 · 개별 거래 미수록':'';
    hold=(d?.account?.positions||[]).map(p=>[p.name,p.code,p.quantity,p.average_entry,P.mark(br,p),p.cost]);
    fills=(d?.transactions||[]).map(t=>[t.name,t.code,t.side,t.quantity,t.price,t.amount,t.note]);
    note=d?.account?'원장에 기록된 보유종목이 없습니다.':'잔고 상세 미수신';history=d?.transactions?'해당 거래 없음':'개별 체결내역 미수신';
@@ -62,7 +63,7 @@ async function accounts(){
   const num=n=>Number.isFinite(n)?n.toLocaleString('ko-KR'):'—';
   put('value-total',num(total));put('value-cash',num(cash));put('value-stock',stock===null?'—':money(stock));put('value-count',complete?hold.length+'종목':'—');put('value-pnl',profit===null?'—':P.signed(profit)+'원');
   put('value-rate',P.pct(result?.rate));put('value-date',br?br.asof+' 참고 종가':qa?(qs.asof+(qr?' 참고 종가':' 원장 평가일')):'종가/원가 미확인');
-  put('value-cumulative',P.signed(result?.cumulative)+(Number.isFinite(result?.cumulative)?'원':'')+' / '+P.pct(result?.cumulativeRate)+(bs?' (비용 전)':''));
+  put('value-cumulative',P.signed(result?.cumulative)+(Number.isFinite(result?.cumulative)?'원':'')+' / '+P.pct(result?.cumulativeRate)+(bs?(source.qb?.history?.some(h=>h.transactions.some(t=>Number.isFinite(t.fee)&&t.fee>0))?' (기록 비용 반영)':' (비용 전)'):''));
   put('value-realized',P.signed(real?.pnl??qs?.realized)+(Number.isFinite(real?.pnl??qs?.realized)?'원':'')+(real?' / '+P.pct(real.rate)+' (당일 · 비용 전)':qa?' (누적)':''));
   by('alloc-box').hidden=!(total>0);by('alloc-bar').style.width=total>0?(100*stock/total)+'%':'0';
   put('allocation',Number.isFinite(stock)&&Number.isFinite(cash)&&total>0?'주식 '+(100*stock/total).toFixed(2)+'% · 현금 '+(100*cash/total).toFixed(2)+'%':'자산 비중 미확인');
@@ -73,7 +74,7 @@ async function accounts(){
    table('holdings',['종목명','진입 근거','청산 조건','판정'],rows.map(r=>[r.name,r.entry_basis,r.exit_condition,r.note]),'이 기간의 검증 원장에 등록된 후보가 없습니다.');
   }else {by('asof').parentElement.querySelector('h2').textContent='보유종목 잔고 평가';if(active==='큐비'&&qb)table('holdings',P.qbHeaders,P.qbPositions(qb,br),note);}
   const control=document.createElement('input');control.type='search';control.placeholder='종목명 검색';control.setAttribute('aria-label',control.placeholder);control.value=filter;by('filter').replaceChildren(control);
-  function update(){if(active==='큐로')table('trades',QRO.tradeHeaders,QRO.tradeRows(qro,filter),history);else if(qa)table('trades',QD.tradeHeaders,QD.tradeRows(qa,filter),history);else if(active==='큐비'&&qb)table('trades',P.qbTradeHeaders,P.qbTrades(qb,source.display_performance,filter),history);else table('trades',['종목명','구분','수량','체결가','체결금액','비고'],fills.filter(row=>row.join(' ').includes(filter)).map(row=>[row[0],...row.slice(2)]),history)}
+  function update(){if(active==='큐로')table('trades',QRO.tradeHeaders,QRO.tradeRows(qro,filter),history);else if(qa)table('trades',QD.tradeHeaders,QD.tradeRows(qa,filter),history);else if(active==='큐비'&&qb)table('trades',P.qbTradeHeaders,(qb===source.qb?.ledger?P.qbHistoryRows(source.qb,source.display_performance,filter):P.qbTrades(qb,source.display_performance,filter)),history);else table('trades',['종목명','구분','수량','체결가','체결금액','비고'],fills.filter(row=>row.join(' ').includes(filter)).map(row=>[row[0],...row.slice(2)]),history)}
   control.oninput=()=>{filter=control.value;update()};update();put('log',detail);
   archive.hidden=signals.hidden=active!=='큐로';if(active==='큐로'){QRO.archive(archive,legacySource,oldRoute);QRO.signals(signals,qro);oldRoute=false;}
   if(hosted&&!qb&&!qro&&!legacySource&&!qd){
