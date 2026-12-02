@@ -539,5 +539,241 @@
       }
     },
     "rows": []
+  },
+  "display_performance": {
+    "schema": "QTY_INSIGHT_REFERENCE_PERFORMANCE_V1",
+    "asof": "2026-12-01",
+    "kind": "REFERENCE_CLOSE_NOT_OPERATIONAL_MARK",
+    "source": "2026-12-01 가상매매 종가 대사 및 공개 정규장 가격 교차 확인. 운영 정본 미확정, 주문·청산 판정에 사용하지 않음.",
+    "accounts": {
+      "qb": {
+        "cash": 30530190,
+        "initial_capital": 100000000,
+        "positions": [
+          {
+            "code": "005930",
+            "quantity": 16,
+            "cost": 2920000,
+            "close": 193200
+          },
+          {
+            "code": "000660",
+            "quantity": 2,
+            "cost": 2330000,
+            "close": 1260000
+          },
+          {
+            "code": "009150",
+            "quantity": 3,
+            "cost": 2508000,
+            "close": 941000
+          },
+          {
+            "code": "036930",
+            "quantity": 18,
+            "cost": 2899800,
+            "close": 163700
+          },
+          {
+            "code": "006400",
+            "quantity": 6,
+            "cost": 2745000,
+            "close": 474500
+          },
+          {
+            "code": "277810",
+            "quantity": 5,
+            "cost": 2825000,
+            "close": 584000
+          },
+          {
+            "code": "010120",
+            "quantity": 24,
+            "cost": 2997600,
+            "close": 141300
+          },
+          {
+            "code": "042660",
+            "quantity": 66,
+            "cost": 2966700,
+            "close": 48200
+          },
+          {
+            "code": "263860",
+            "quantity": 72,
+            "cost": 2984400,
+            "close": 47450
+          },
+          {
+            "code": "053800",
+            "quantity": 17,
+            "cost": 2961400,
+            "close": 184500
+          },
+          {
+            "code": "488280",
+            "quantity": 316,
+            "cost": 2992520,
+            "close": 11050
+          },
+          {
+            "code": "356680",
+            "quantity": 204,
+            "cost": 2996760,
+            "close": 19530
+          },
+          {
+            "code": "002380",
+            "quantity": 8,
+            "cost": 2804000,
+            "close": 369000
+          },
+          {
+            "code": "222800",
+            "quantity": 27,
+            "cost": 2907900,
+            "close": 113700
+          },
+          {
+            "code": "029780",
+            "quantity": 71,
+            "cost": 2964250,
+            "close": 43550
+          },
+          {
+            "code": "278470",
+            "quantity": 9,
+            "cost": 2718000,
+            "close": 327500
+          },
+          {
+            "code": "119850",
+            "quantity": 99,
+            "cost": 2984850,
+            "close": 31850
+          },
+          {
+            "code": "136540",
+            "quantity": 227,
+            "cost": 2996400,
+            "close": 13430
+          },
+          {
+            "code": "150900",
+            "quantity": 380,
+            "cost": 2994400,
+            "close": 8230
+          },
+          {
+            "code": "434480",
+            "quantity": 1045,
+            "cost": 2999150,
+            "close": 2980
+          },
+          {
+            "code": "411080",
+            "quantity": 486,
+            "cost": 2998620,
+            "close": 6810
+          },
+          {
+            "code": "067920",
+            "quantity": 420,
+            "cost": 2994600,
+            "close": 7660
+          },
+          {
+            "code": "042510",
+            "quantity": 158,
+            "cost": 2981460,
+            "close": 21550
+          },
+          {
+            "code": "158430",
+            "quantity": 555,
+            "cost": 2997000,
+            "close": 6290
+          }
+        ]
+      },
+      "qd-단기": {
+        "cash": 91035263,
+        "initial_capital": 100000000,
+        "positions": [
+          {
+            "code": "085660",
+            "quantity": 351,
+            "cost": 2997025,
+            "close": 8090
+          },
+          {
+            "code": "122640",
+            "quantity": 121,
+            "cost": 2997745,
+            "close": 24900
+          },
+          {
+            "code": "178320",
+            "quantity": 86,
+            "cost": 2969967,
+            "close": 35050
+          }
+        ]
+      },
+      "qd-중기": {
+        "cash": 97012015,
+        "initial_capital": 100000000,
+        "positions": [
+          {
+            "code": "065680",
+            "quantity": 199,
+            "cost": 2987985,
+            "close": 15930
+          }
+        ]
+      },
+      "qd-장기": {
+        "cash": 100000000,
+        "initial_capital": 100000000,
+        "positions": []
+      }
+    },
+    "qb_sales": {
+      "trade_date": "2026-12-01",
+      "cost_basis": "비용 전 원장 매입원가; 모의매도 기록, 접수시각 미입증",
+      "rows": [
+        {
+          "code": "207940",
+          "quantity": 2,
+          "price": 1333000,
+          "amount": 2666000,
+          "cost": 2694000
+        },
+        {
+          "code": "105560",
+          "quantity": 20,
+          "price": 149000,
+          "amount": 2980000,
+          "cost": 2954000
+        },
+        {
+          "code": "468530",
+          "quantity": 42,
+          "price": 71300,
+          "amount": 2994600,
+          "cost": 2994600
+        }
+      ]
+    },
+    "qd_sources": {
+      "note": "참고 정규장 종가: 12/1 대사 보고서의 종목 합계와 일치. 공급자 간 가격 차이 및 QTY 정본 미검증.",
+      "sources": [
+        "https://kr.investing.com/equities/chabiotech-co-ltd-historical-data",
+        "https://company.mbnmoney.co.kr/stock/item?code=085660",
+        "https://www.kokstock.com/stock/item.asp?item_cd=122640",
+        "https://kr.investing.com/equities/seojin-system-co-ltd-historical-data",
+        "https://markets.hankyung.com/stock/065680"
+      ]
+    }
   }
 }
