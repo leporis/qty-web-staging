@@ -6,6 +6,16 @@ function button(title,fn,active=false){const b=element('button',title);b.type='b
 function money(n){return Number.isFinite(n)?n.toLocaleString('ko-KR')+'원':'자료 없음'}
 async function jsonAt(path){const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error(r.status);return r.json()}
 const hosted=location.hostname.endsWith('github.io'),QD=window.QTYQDView,QRO=window.QTYQROView;
+function qbPublished(q){
+ const d=q?.ledger,a=d?.account;
+ const int=n=>Number.isSafeInteger(n)&&n>=0, code=x=>typeof x==='string'&&/^[0-9A-Za-z]{6}$/.test(x), str=x=>typeof x==='string', price=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
+ if(d?.source!=='GOOGLE_DRIVE_DIRECT'||!str(d.trade_date)||!/^\d{4}-\d{2}-\d{2}$/.test(d.trade_date)||!str(d.status)||!a||!int(a.cash)||a.cash!==q.cash||!int(a.initial_capital)||!int(a.opening_cash)||!int(a.sale_proceeds)||!int(a.purchase_amount)||!int(a.position_cost)||!Array.isArray(a.positions)||!Array.isArray(d.transactions)||d.transactions.length!==q.transactions||!str(a.valuation_status))return null;
+ const codes=new Set();
+ for(const p of a.positions){if(!code(p.code)||codes.has(p.code)||!str(p.name)||!int(p.quantity)||!p.quantity||!int(p.cost)||!price(p.average_entry)||!(p.market_price===null||price(p.market_price))||!str(p.decision)||!str(p.note))return null;codes.add(p.code)}
+ for(const t of d.transactions){if(!code(t.code)||!str(t.name)||!['매수','매도'].includes(t.side)||!int(t.quantity)||!t.quantity||!price(t.price)||!int(t.amount)||t.amount!==t.quantity*t.price||!str(t.note))return null}
+ if(a.positions.reduce((s,p)=>s+p.cost,0)!==a.position_cost||d.transactions.filter(t=>t.side==='매도').reduce((s,t)=>s+t.amount,0)!==a.sale_proceeds||d.transactions.filter(t=>t.side==='매수').reduce((s,t)=>s+t.amount,0)!==a.purchase_amount||a.opening_cash+a.sale_proceeds-a.purchase_amount!==a.cash)return null;
+ return d;
+}
 function table(id,cols,rows,empty){
  const dest=by(id);dest.replaceChildren();
  const t=document.createElement('table'),head=t.createTHead().insertRow();cols.forEach(c=>head.append(element('th',c)));const body=t.createTBody();
@@ -28,8 +38,8 @@ async function accounts(){
   }));
   let cash=null,hold=[],fills=[],time='',origin='',note='',detail='',history='',allocation='';
   if(active==='큐비'){
-   const d=qb;cash=d?.account?.cash??source.qb?.cash;origin=d?'QTY 큐비 일별 원장':source.qb?'큐비 계좌 적용 결과 영수증':'운영 원장 미수신';
-   time=d?.trade_date||(source.qb?'2026-11-30 · 실행 영수증':'');detail=d?'거래내역 '+(d.transactions?.length??'미제공')+'건':source.qb?'영수증 집계 '+source.qb.transactions+'건 · 개별 거래 미수록':'';
+   const d=qb;cash=d?.account?.cash??source.qb?.cash;origin=d?(d.source==='GOOGLE_DRIVE_DIRECT'?'큐비 · Google Drive 원장':'QTY 큐비 일별 원장'):source.qb?'큐비 계좌 적용 결과 영수증':'운영 원장 미수신';
+   time=d?.trade_date||(source.qb?'2026-11-30 · 실행 영수증':'');detail=d?'거래내역 '+(d.transactions?.length??'미제공')+'건'+(d.source==='GOOGLE_DRIVE_DIRECT'?' · '+(d.account.valuation_status==='FINAL_KRX_CLOSE_NOT_RECONCILED'?'정규장 종가 미확정 · 평가손익 유보 · 매매비용 차감 전':d.account.valuation_status):''):source.qb?'영수증 집계 '+source.qb.transactions+'건 · 개별 거래 미수록':'';
    hold=(d?.account?.positions||[]).map(p=>[p.name,p.code,p.quantity,p.average_entry,p.market_price,p.cost]);
    fills=(d?.transactions||[]).map(t=>[t.name,t.code,t.side,t.quantity,t.price,t.amount,t.note]);
    note=d?.account?'원장에 기록된 보유종목이 없습니다.':'잔고 상세 미수신';history=d?.transactions?'해당 거래 없음':'개별 체결내역 미수신';
@@ -66,7 +76,7 @@ async function accounts(){
    put('allocation','원장 연결 후 표시');put('breakdown','선택한 JSON은 이 브라우저에서만 읽습니다.')
   }
  }
- {try{source=await jsonAt('paper-snapshot.json');legacySource=source.qro;qro=QRO.published(source.qro);qd=source.qd}catch{}}
+ {try{source=await jsonAt('paper-snapshot.json');legacySource=source.qro;qro=QRO.published(source.qro);qd=source.qd;qb=qbPublished(source.qb)}catch{}}
  by('import').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());const dates=Object.keys(d).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();const v=d[dates.at(-1)]||d;
  if(v.account&&Array.isArray(v.account.positions)&&Array.isArray(v.transactions)&&v.trade_date){qb=v;active='큐비'}
  else if(QRO.local(d)){qro=QRO.local(d);active=names[1]}
