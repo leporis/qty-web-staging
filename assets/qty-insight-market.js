@@ -37,7 +37,7 @@ async function refresh(){
  try{
   const result=await window.QTYInsightRead.read('market');if(current!==epoch)return;
   if(!contract(result.payload))throw Error('운영 시장 응답 계약 불일치');
-  renderMarket(result.payload);by('connection').textContent=result.mode==='local'?'QTY API · 조회 전용':'공개 승인 자료 · 실시간 시세 아님';
+  const native=result.payload.market_view_projection;const shown=native&&window.QTYInsightNativeMarket?.render(native);if(native&&!shown)throw Error('BAD_PUBLICATION');if(!shown)renderMarket(result.payload);by('connection').textContent=result.mode==='local'?'QTY API · 조회 전용':shown?'QTY 운영 화면 발행 자료 · 조회 전용':'공개 승인 자료 · 실시간 시세 아님';
   by('publication-meta').textContent=result.mode==='local'?'각 원천 관측일을 별도 표시합니다.':'발행시각 '+result.published_at+' · '+result.source_note;
  }catch(e){if(current!==epoch)return;renderMarket(null);by('connection').textContent='미연결 · '+window.QTYInsightRead.message(e);by('publication-meta').textContent='자료 미제공은 시장 변화 없음이나 지표 0을 의미하지 않습니다.';}finally{if(current===epoch)b.disabled=false;}
 }
