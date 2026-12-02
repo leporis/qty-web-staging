@@ -8,9 +8,9 @@
   home:['종합 시황 브리핑','workspace/index.html'],market:['시장 상세','workspace/market.html'],calendar:['증시 캘린더','workspace/calendar.html'],
   discovery:['종목 발굴','workspace/analysis.html#discovery'],stock:['종목 분석','workspace/analysis.html#stock'],portfolio:['포트폴리오','workspace/analysis.html#portfolio'],
   accounts:['가상계좌 관리','workspace/accounts.html'],ledger:['원장 상세','workspace/account-detail.html'],reader:['브리핑 원문','workspace/briefing-detail.html'],
-  board:['게시판','briefings/'],research:['연구보고서','research/'],operations:['운영 관리','workspace/analysis.html#operations']
+  board:['브리핑 게시판','briefings/'],research:['연구보고서','research/'],operations:['운영 관리','workspace/analysis.html#operations']
  };
- const quick=[['home','마켓 브리핑'],['accounts'],['reader'],['ledger'],['board'],['research']];
+ const quick=[['home'],['accounts'],['reader'],['ledger'],['board'],['research']];
  const groups=[['시장',['home','market','calendar']],['투자',['discovery','stock','portfolio','accounts','ledger']],['자료·운영',['reader','board','research','operations']]];
  const relative=location.pathname.startsWith(base.pathname)?location.pathname.slice(base.pathname.length):'';
  const main=document.querySelector('main');if(!main)return;
@@ -33,7 +33,7 @@
  for(const [title,keys] of groups){const group=make('div','qty-nav-group');group.append(make('div','qty-nav-group-title',title));for(const key of keys)group.append(link(key));nav.append(group)}
  section.append(nav,make('div','qty-nav-source','데이터 출처 · QTY'));side.append(section);
  for(const n of main.querySelectorAll('.qtyi-mobile-info-menu,:scope > .qtyi-routebar')){n.dataset.qtyiNavLegacy='';n.hidden=true;n.inert=true}
- function select(){const k=current();for(const a of [ ...top.querySelectorAll('[data-qtyi-route]'),...nav.querySelectorAll('[data-qtyi-route]')]){const on=a.dataset.qtyiRoute===k;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+ function select(){const k=current();if(k!=='research'||['research/','research/index.html'].includes(relative))document.title=pages[k][0]+' · QTY Insight';for(const a of [ ...top.querySelectorAll('[data-qtyi-route]'),...nav.querySelectorAll('[data-qtyi-route]')]){const on=a.dataset.qtyiRoute===k;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
  function close(){delete root.dataset.qtyiMenuOpen;menu.setAttribute('aria-expanded','false')}
  menu.addEventListener('click',()=>{const open=root.dataset.qtyiMenuOpen!=='true';if(open){root.dataset.qtyiMenuOpen='true';menu.setAttribute('aria-expanded','true');nav.querySelector('[aria-current=page],a')?.focus()}else close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.dataset.qtyiMenuOpen==='true'){close();menu.focus()}});document.addEventListener('pointerdown',e=>{if(root.dataset.qtyiMenuOpen==='true'&&!side.contains(e.target)&&!menu.contains(e.target))close()});

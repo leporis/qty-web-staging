@@ -4,6 +4,7 @@
 /* Read-only reference returns. Exact position identity, explicit as-of and cost basis.
    Never alters operational marks, trading signals, executions or balances. */
 window.QTYPaperReturns=(()=>{
+ const terms=Object.freeze({account:'가상계좌',ledger:'가상매매 거래 원장',holdings:'보유종목 평가',assets:'총 평가자산',allocation:'자산 비중',cumulative:'누적손익 / 누적수익률',evaluation:'평가손익 / 평가수익률',realized:'실현손익 / 실현수익률',cash:'현금 잔고',stock:'보유주식 평가액',price:'매매가격',amount:'거래금액',fee:'매매비용'});
  const finite=x=>typeof x==='number'&&Number.isFinite(x),positive=x=>finite(x)&&x>0,integer=x=>Number.isSafeInteger(x)&&x>=0;
  const fmt=x=>finite(x)?x.toLocaleString('ko-KR',{maximumFractionDigits:2}):'—';
  const signed=x=>finite(x)?(x>0?'+':'')+fmt(x):'—';
@@ -33,7 +34,7 @@ window.QTYPaperReturns=(()=>{
  function qbRealized(d,perf){const sells=d.transactions.filter(t=>t.side==='매도');if(!sells.length)return {pnl:0,rate:null};const r=sells.map(t=>qbSale(d,t,perf));if(r.some(x=>!x))return null;const cost=r.reduce((n,t)=>n+t.cost,0),pnl=r.reduce((n,t)=>n+t.pnl,0);return {pnl,rate:100*pnl/cost};}
  const qbHeaders=['종목명','보유수량','평균매입가','매입원가','전 거래일 종가 (참고)','평가금액','평가손익 (비용 전)','평가수익률 (비용 전)','평가일','원장 판단','비고'];
  function qbPositions(d,r){return d.account.positions.map(p=>{const price=mark(r,p),v=position(p,price);return [p.name,fmt(p.quantity),fmt(p.average_entry),fmt(p.cost),fmt(price),fmt(v.value),signed(v.pnl),pct(v.rate),r?.asof||'미확인',p.decision||'—',p.note||'—']});}
- const qbTradeHeaders=['거래일','종목명','구분','수량','매수가 / 매도가','거래금액','매도분 매입원가','실현손익 (비용 전)','실현수익률 (비용 전)','비고'];
+ const qbTradeHeaders=['거래일','종목명','구분','수량',terms.price,terms.amount,'매도분 매입원가','실현손익 (비용 전)','실현수익률 (비용 전)','비고'];
  function qbTrades(d,perf,search='',side=''){return d.transactions.filter(t=>(!side||(t.side==='매수'?'BUY':'SELL')===side)&&(!search||(t.name+' '+t.code).includes(search))).map(t=>{const v=qbSale(d,t,perf);return [d.trade_date,t.name,t.side,fmt(t.quantity),fmt(t.price),fmt(t.amount),fmt(v?.cost),signed(v?.pnl),pct(v?.rate),t.note||'—']});}
  function qbHistoryRows(q,perf,search=''){
   const d=q?.ledger,h=q?.history;if(!d)return [];
@@ -42,7 +43,7 @@ window.QTYPaperReturns=(()=>{
   if(!h.every((x,i)=>day(x.trade_date)&&(!i||x.trade_date>h[i-1].trade_date)&&Array.isArray(x.transactions)&&Array.isArray(x.sale_costs)&&x.transactions.every(t=>typeof t.name==='string'&&typeof t.code==='string'&&['매수','매도'].includes(t.side)&&integer(t.quantity)&&t.quantity>0&&positive(t.price)&&t.amount===t.quantity*t.price)))return fallback();
   return h.slice().reverse().flatMap(x=>qbTrades(x,{qb_sales:{trade_date:x.trade_date,rows:x.sale_costs}},search));
  }
- return Object.freeze({fmt,signed,pct,ref,mark,position,summary,qbSale,qbRealized,qbHeaders,qbPositions,qbTradeHeaders,qbTrades,qbHistoryRows});
+ return Object.freeze({terms,fmt,signed,pct,ref,mark,position,summary,qbSale,qbRealized,qbHeaders,qbPositions,qbTradeHeaders,qbTrades,qbHistoryRows});
 })();
 
 window.QTYQDView=(()=>{
@@ -71,10 +72,10 @@ window.QTYQDView=(()=>{
   return {stock:nav===null?null:stock,nav,cost,pnl:nav===null?null:stock-cost,rate:nav===null||cost<=0?null:100*(stock-cost)/cost,realized:a.realized_pnl,asof:d.market,reference:false};
  }
  const posHeaders=['종목명','보유수량','평균매입가 (비용 포함)','매입원가','평가단가','평가금액','평가손익','평가수익률','평가일','진입 근거','청산 조건','청산 조건 충족 여부','비고'];
- const tradeHeaders=['거래일시 (KST)','종목명','구분','수량','매수가 / 매도가','거래금액','모의 비용','실현손익','실현수익률','진입 근거','청산 조건','청산 조건 충족 여부','비고'];
+ const tradeHeaders=['거래일시 (KST)','종목명','구분','수량',P.terms.price,P.terms.amount,P.terms.fee,'실현손익','실현수익률','진입 근거','청산 조건','청산 조건 충족 여부','비고'];
  const posRows=(d,a,r=null)=>a.positions.map(p=>{const price=mark(d,p,r),v=P.position(p,price);return [p.name,fmt(p.quantity),fmt(p.average_entry),fmt(p.cost),fmt(price),fmt(v.value),P.signed(v.pnl),P.pct(v.rate),r?r.asof+' (참고)':p.mark_asof||'미확인',p.entry_basis,p.exit_condition,status(p.exit_status),p.note||'—']});
  const tradeRows=(a,filter='',side='')=>a.transactions.filter(t=>(!side||t.side===side)&&(!filter||(t.name+' '+t.code).includes(filter))).map(t=>[t.executed_at.slice(0,19).replace('T',' '),t.name,t.side==='BUY'?'매수':'매도',fmt(t.quantity),fmt(t.price),fmt(t.amount),fmt(t.fee),'—','—',t.entry_basis||'—',t.exit_condition||'—',status(t.exit_status),[t.note,t.execution_model].filter(Boolean).join(' · ')||'—']);
- const origin=d=>d?.retrospective?.prospective_performance_eligible===false?'큐디 운영 원장 · 소급 모의거래':'큐디 운영 모의원장';
+ const origin=d=>d?.retrospective?.prospective_performance_eligible===false?'큐디 가상매매 원장 · 소급 모의거래':'큐디 가상매매 원장';
  const stamp=d=>String(d.recorded_at||d.last_cycle||d.market||'').slice(0,19).replace('T',' ');
  function note(d,a,r=null){
   const b=summary(d,a,r);

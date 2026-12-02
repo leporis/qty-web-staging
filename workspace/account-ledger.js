@@ -61,20 +61,20 @@ async function accounts(){
   const total=qa?qs.nav:bs?bs.nav:priced&&Number.isFinite(cash)?stock+cash:null;
   const profit=qa?qs.pnl:bs?bs.pnl:null,result=qs||bs;
   const num=n=>Number.isFinite(n)?n.toLocaleString('ko-KR'):'—';
-  put('value-total',num(total));put('value-cash',num(cash));put('value-stock',stock===null?'—':money(stock));put('value-count',complete?hold.length+'종목':'—');put('value-pnl',profit===null?'—':P.signed(profit)+'원');
+  put('value-total-label',P.terms.assets+(br||qr?' (참고)':''));put('value-evaluation-label',P.terms.evaluation+(bs?' (비용 전)':''));put('value-total',num(total));put('value-cash',num(cash));put('value-stock',stock===null?'—':money(stock));put('value-count',complete?hold.length+'종목':'—');put('value-pnl',profit===null?'—':P.signed(profit)+'원');
   put('value-rate',P.pct(result?.rate));put('value-date',br?br.asof+' 참고 종가':qa?(qs.asof+(qr?' 참고 종가':' 원장 평가일')):'종가/원가 미확인');
   put('value-cumulative',P.signed(result?.cumulative)+(Number.isFinite(result?.cumulative)?'원':'')+' / '+P.pct(result?.cumulativeRate)+(bs?(source.qb?.history?.some(h=>h.transactions.some(t=>Number.isFinite(t.fee)&&t.fee>0))?' (기록 비용 반영)':' (비용 전)'):''));
-  put('value-realized',P.signed(real?.pnl??qs?.realized)+(Number.isFinite(real?.pnl??qs?.realized)?'원':'')+(real?' / '+P.pct(real.rate)+' (당일 · 비용 전)':qa?' (누적)':''));
+  put('value-realized',P.signed(real?.pnl??qs?.realized)+(Number.isFinite(real?.pnl??qs?.realized)?'원':'')+(real?' / '+P.pct(real.rate)+' (당일 · 비용 전)':qa?' / — (누적)':''));
   by('alloc-box').hidden=!(total>0);by('alloc-bar').style.width=total>0?(100*stock/total)+'%':'0';
   put('allocation',Number.isFinite(stock)&&Number.isFinite(cash)&&total>0?'주식 '+(100*stock/total).toFixed(2)+'% · 현금 '+(100*cash/total).toFixed(2)+'%':'자산 비중 미확인');
-  table('holdings',['종목명','수량','평균매입가','평가단가','매입원가'],hold.map(h=>[h[0],...h.slice(2)]),note);put('total',hold.length?'원문 보유 '+hold.length+'종목':'');
-  if(active==='큐로'){by('asof').parentElement.querySelector('h2').textContent='통합계좌 잔고';table('holdings',QRO.posHeaders,QRO.posRows(qro),note);}else if(qa){by('asof').parentElement.querySelector('h2').textContent='보유종목 · 진입 근거 · 청산 조건';table('holdings',QD.posHeaders,QD.posRows(qd,qa,qr),note);}else if(active.startsWith('큐디')&&qd){
+  table('holdings',['종목명','수량','평균매입가','평가단가','매입원가'],hold.map(h=>[h[0],...h.slice(2)]),note);put('total',hold.length?'보유종목 '+hold.length+'종목':'');
+  if(active==='큐로'){by('asof').parentElement.querySelector('h2').textContent=P.terms.holdings;table('holdings',QRO.posHeaders,QRO.posRows(qro),note);}else if(qa){by('asof').parentElement.querySelector('h2').textContent=P.terms.holdings;table('holdings',QD.posHeaders,QD.posRows(qd,qa,qr),note);}else if(active.startsWith('큐디')&&qd){
    const rows=qd.rows.filter(r=>r.period===active.split(' · ')[1]);
    by('asof').parentElement.querySelector('h2').textContent='진입 후보 · 청산 조건';
    table('holdings',['종목명','진입 근거','청산 조건','판정'],rows.map(r=>[r.name,r.entry_basis,r.exit_condition,r.note]),'이 기간의 검증 원장에 등록된 후보가 없습니다.');
-  }else {by('asof').parentElement.querySelector('h2').textContent='보유종목 잔고 평가';if(active==='큐비'&&qb)table('holdings',P.qbHeaders,P.qbPositions(qb,br),note);}
+  }else {by('asof').parentElement.querySelector('h2').textContent=P.terms.holdings;if(active==='큐비'&&qb)table('holdings',P.qbHeaders,P.qbPositions(qb,br),note);}
   const control=document.createElement('input');control.type='search';control.placeholder='종목명 검색';control.setAttribute('aria-label',control.placeholder);control.value=filter;by('filter').replaceChildren(control);
-  function update(){if(active==='큐로')table('trades',QRO.tradeHeaders,QRO.tradeRows(qro,filter),history);else if(qa)table('trades',QD.tradeHeaders,QD.tradeRows(qa,filter),history);else if(active==='큐비'&&qb)table('trades',P.qbTradeHeaders,(qb===source.qb?.ledger?P.qbHistoryRows(source.qb,source.display_performance,filter):P.qbTrades(qb,source.display_performance,filter)),history);else table('trades',['종목명','구분','수량','체결가','체결금액','비고'],fills.filter(row=>row.join(' ').includes(filter)).map(row=>[row[0],...row.slice(2)]),history)}
+  function update(){if(active==='큐로')table('trades',QRO.tradeHeaders,QRO.tradeRows(qro,filter),history);else if(qa)table('trades',QD.tradeHeaders,QD.tradeRows(qa,filter),history);else if(active==='큐비'&&qb)table('trades',P.qbTradeHeaders,(qb===source.qb?.ledger?P.qbHistoryRows(source.qb,source.display_performance,filter):P.qbTrades(qb,source.display_performance,filter)),history);else table('trades',['종목명','구분','수량',P.terms.price,P.terms.amount,'비고'],fills.filter(row=>row.join(' ').includes(filter)).map(row=>[row[0],...row.slice(2)]),history)}
   control.oninput=()=>{filter=control.value;update()};update();put('log',detail);
   archive.hidden=signals.hidden=active!=='큐로';if(active==='큐로'){QRO.archive(archive,legacySource,oldRoute);QRO.signals(signals,qro);oldRoute=false;}
   if(hosted&&!qb&&!qro&&!legacySource&&!qd){

@@ -63,15 +63,15 @@
    // Do not label arbitrary prose as a structured market, theme or stock observation.
    put(v,84,selected.category,'공개 원문',clock(selected)+' KST','원문 보기',selected.title,clip(paras[0],300));action(87,()=>openText(selected));
    for(let j=0;j<3;j++)put(v,90+2*j,'본문 발췌 '+(j+1),paras[j+1]?clip(paras[j+1]):'추가 문단 없음');
-   put(v,96,'시장 심리 · 투자자별 수급','구조화 자료 미연결','—','','투자심리지수','수치 미제공','');disableDecoration(block('Fear & Greed').querySelector('[stroke-dasharray]'));
+   put(v,96,'투자심리 · 투자자별 수급','구조화 자료 미연결','—','','투자심리 지표','수치 미제공','');disableDecoration(block('Fear & Greed').querySelector('[stroke-dasharray]'));
    ['외국인','기관','개인'].forEach((n,j)=>put(v,103+j*4,n,'','—','구조화 수급 미제공'));
    // Keep all dated public posts reachable, rather than silently dropping the fifth and later entries.
    const visible=today.filter(p=>feedFilter==='전체'||p.category===feedFilter),totalPages=Math.max(1,Math.ceil(visible.length/4));feedPage=Math.max(0,Math.min(feedPage,totalPages-1));
-   put(v,116,'회차별 시장 브리핑',today.length+'건','전체','장전','장중','섹터 모멘텀');for(const [j,c] of ['전체','장전','장중','섹터 모멘텀'].entries()){action(118+j,()=>{feedFilter=c;feedPage=0;render()});parent(118+j).setAttribute('aria-pressed',String(feedFilter===c));}
+   put(v,116,'회차별 브리핑',today.length+'건','전체','장전','장중','섹터 모멘텀');for(const [j,c] of ['전체','장전','장중','섹터 모멘텀'].entries()){action(118+j,()=>{feedFilter=c;feedPage=0;render()});parent(118+j).setAttribute('aria-pressed',String(feedFilter===c));}
    const rows=visible.slice(feedPage*4,feedPage*4+4);[122,129,135,141].forEach((i,j)=>{const p=rows[j];if(!p)return;put(v,i,clock(p),p.category,p.title.slice(11));v[[127,133,139,145][j]]=clip(paragraphs(p)[0],140);click(block('Feed Item '+(j+1)),()=>select(p))});showRows('Feed Item ',rows.length,4);
    filter.value=feedFilter;filter.onchange=()=>{feedFilter=filter.value;feedPage=0;render()};prevBtn.disabled=feedPage===0;nextBtn.disabled=feedPage+1>=totalPages;prevBtn.onclick=()=>{feedPage--;render()};nextBtn.onclick=()=>{feedPage++;render()};pageText.textContent=visible.length?`${feedPage*4+1}–${feedPage*4+rows.length} / ${visible.length}건`:'선택 유형의 발행 원문 0건';allLink.href=detailFor(selected);
    unverified.replaceChildren();if(requested&&!posts.some(p=>p.id===requested))unverified.append(document.createTextNode('요청한 회차를 확인할 수 없어 최신 원문을 표시합니다. '));if(missing){unverified.append(document.createTextNode('시각·식별자 미확인 원문 '+missing+'건 · '));const l=document.createElement('a');l.href='../briefings/';l.textContent='전체 게시판';unverified.append(l)}
-   const prev=posts.filter(p=>dateOf(p)<day);put(v,148,'이전 세션 브리핑',prev[0]?dateOf(prev[0]):'');for(const [j,idx] of [151,160].entries()){if(prev[j]){put(v,idx,prev[j].category,clock(prev[j]),clip(paragraphs(prev[j])[0],180));click(block(j?'Morning Theme':'US Close'),()=>select(prev[j]))}}
+   const prev=posts.filter(p=>dateOf(p)<day);put(v,148,'이전 브리핑',prev[0]?dateOf(prev[0]):'');for(const [j,idx] of [151,160].entries()){if(prev[j]){put(v,idx,prev[j].category,clock(prev[j]),clip(paragraphs(prev[j])[0],180));click(block(j?'Morning Theme':'US Close'),()=>select(prev[j]))}}
    // Public posts have no QTY structured fields. Keep their original text; do not synthesize a stock or sector list.
    put(v,167,'업종 · 테마 동향','구조화 자료 미연결');put(v,169,'','구조화 업종·테마 자료 미제공','원문에서 관련 내용을 확인하세요.');showRows('Row ',1,5);
    put(v,195,'종목 동향','원문 보기');action(196,()=>openText(selected));put(v,198,'','구조화 종목 자료 미제공','','원문에서 관련 내용을 확인하세요.');showRows('Stock ',1,5);

@@ -24,9 +24,9 @@
  full.className='qtyi-fold-full';full.textContent=raw;s.append(p,label);d.append(s,full);
  d.addEventListener('toggle',()=>{label.textContent=d.open?'접기':'자세히 펼치기'});el.replaceChildren(d);
 }
- const numeric=/^(?:보유수량|수량|평균매입가|평균매수가|매입단가|매입가|평가단가|평가금액|매입원가|거래금액|체결금액|체결가|매수가\s*\/\s*매도가|매수가|매도가|모의 비용|수수료|비용|평가손익|실현손익|평가수익률|실현수익률|매도분 매입원가|전 거래일 종가|전일 종가|손익|수익률|비중)(?:\s*\([^)]*\))?$/;
+ const numeric=/^(?:보유수량|수량|평균매입가|평균매수가|매입단가|매입가|평가단가|평가금액|매입원가|거래금액|체결금액|체결가|매수가\s*\/\s*매도가|매수가|매도가|모의 비용|매매비용|매매가격|참고 종가|수수료|비용|평가손익|실현손익|평가수익률|실현수익률|매도분 매입원가|전 거래일 종가|전일 종가|손익|수익률|비중)(?:\s*\([^)]*\))?$/;
  const dateHeader=/^(?:거래일시|거래일|체결일시|체결일|일자|날짜|평가일)(?:\s*\([^)]*\))?$/;
- const statusHeader=/^청산 조건 충족 여부$/;
+ const statusHeader=/^(청산 조건 충족 여부|청산 판정)$/;
  const status={'충족':'MET','미충족':'NOT_MET','판정 불가':'UNKNOWN','판정 대기':'WAIT'};
  const dateOf=s=>{const m=norm(s).match(/^(\d{4}-\d{2}-\d{2})(?:$|[ T]\d{2}:\d{2}(?::\d{2})?(?:[+-]\d{2}:\d{2})?$)/);if(!m)return null;const d=new Date(m[1]+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===m[1]?m[1]:null;};
  function set(el,key,value){if(value===null||value===false)el.removeAttribute(key);else if(el.getAttribute(key)!==String(value))el.setAttribute(key,String(value));}
@@ -95,7 +95,7 @@ function compactLedger(table){
  if(!headers.includes('종목명'))return;
  const trade=headers.includes('구분')&&headers.some(h=>/^(거래일|거래일시|체결일시)(?:\s*\([^)]*\))?$/.test(h));
  const holding=!trade&&headers.some(h=>/^(보유수량|수량)$/.test(h))&&headers.some(h=>/^(평가단가|전 거래일 종가)(?:\s*\([^)]*\))?$/.test(h));if(!trade&&!holding)return;
- const keep=trade?/^(거래일|거래일시|체결일시|종목명|구분|수량|매수가 \/ 매도가|체결가|거래금액|체결금액|실현손익|실현수익률)(?:\s*\([^)]*\))?$/:/^(종목명|보유수량|수량|평균매입가|평균매수가|평가단가|전 거래일 종가|평가금액|평가손익|평가수익률|청산 조건 충족 여부)(?:\s*\([^)]*\))?$/;
+ const keep=trade?/^(거래일|거래일시|체결일시|종목명|구분|수량|매수가 \/ 매도가|체결가|매매가격|거래금액|체결금액|실현손익|실현수익률)(?:\s*\([^)]*\))?$/:/^(종목명|보유수량|수량|평균매입가|평균매수가|평가단가|전 거래일 종가|평가금액|평가손익|평가수익률|청산 조건 충족 여부)(?:\s*\([^)]*\))?$/;
  const major=headers.map((h,i)=>keep.test(h)?i:-1).filter(i=>i>=0),extra=headers.map((h,i)=>major.includes(i)?-1:i).filter(i=>i>=0);if(!major.length||!extra.length)return;
  const bodies=[...table.tBodies];if(bodies.some(b=>[...b.rows].some(r=>!(r.cells.length===headers.length&&[...r.cells].every(c=>c.colSpan===1&&!c.children.length))&&!(r.cells.length===1&&r.cells[0].colSpan===headers.length))))return;
  const saved=bodies.map(b=>[...b.rows].map(r=>r.cells.length===1?{empty:r.cells[0].textContent}:{values:[...r.cells].map(c=>c.textContent)}));
@@ -103,7 +103,7 @@ function compactLedger(table){
  const commonDate=holding&&dates.length===1&&dates[0]!=='—'&&dates[0]!=='미확인'?dates[0]:null;
  if(commonDate&&table.closest('#holdings')){const e=document.getElementById('asof');if(e)e.textContent='평가 기준 '+commonDate;}
  const noteIndex=headers.indexOf('비고');
- const short=h=>h==='청산 조건 충족 여부'?'청산 판정':h==='평균매입가 (비용 포함)'?'평균매입가 (비용 포함)':h==='전 거래일 종가 (참고)'?'전일 종가 (참고)':h==='평가단가'&&commonDate?.includes('참고')?'전일 종가 (참고)':h;
+ const short=h=>h==='청산 조건 충족 여부'?'청산 판정':h==='평균매입가 (비용 포함)'?'평균매입가 (비용 포함)':h==='전 거래일 종가 (참고)'?'참고 종가':h==='평가단가'&&commonDate?.includes('참고')?'참고 종가':h;
  const fields=extra.filter(i=>i!==dateIndex||!commonDate);
  table.setAttribute('data-qtyi-compact','');table.dataset.qtyiLedgerKind=trade?'trade':'holding';head.replaceChildren();
  const n=major.length+1;
@@ -114,7 +114,7 @@ function compactLedger(table){
   tr.className='qtyi-ledger-major';for(const i of major){const td=tr.insertCell();td.textContent=row.values[i];td.dataset.qtyiLabel=short(headers[i]);if(headers[i]==='청산 조건 충족 여부')td.dataset.qtyiExitStatus=status[norm(td.textContent)]||'UNKNOWN'}
   const note=tr.insertCell();note.dataset.qtyiLabel='비고·상세';note.className='qtyi-row-note';
   const detail=b.insertRow();detail.className='qtyi-ledger-extra';detail.hidden=true;detail.id='qtyi-ledger-detail-'+(++detailSerial);const cell=detail.insertCell();cell.colSpan=n;const grid=document.createElement('dl');grid.className='qtyi-extra-grid';cell.append(grid);
-  for(const i of fields){const item=document.createElement('div'),label=document.createElement('dt'),value=document.createElement('dd');item.className='qtyi-extra-item';label.className='qtyi-extra-label';label.textContent=headers[i]==='비고'?'원장 비고':headers[i];value.className='qtyi-extra-value';value.textContent=row.values[i];item.append(label,value);grid.append(item)}
+  for(const i of fields){const item=document.createElement('div'),label=document.createElement('dt'),value=document.createElement('dd');item.className='qtyi-extra-item';label.className='qtyi-extra-label';label.textContent=headers[i]==='비고'?'원장 비고':short(headers[i]);value.className='qtyi-extra-value';value.textContent=row.values[i];item.append(label,value);grid.append(item)}
   const raw=noteIndex>=0?norm(row.values[noteIndex]):'';
   const button=document.createElement('button'),preview=document.createElement('span'),label=document.createElement('span');button.type='button';button.className='qtyi-row-toggle';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',detail.id);button.title='진입·청산 조건 및 원장 상세';
   preview.className='qtyi-row-preview';preview.textContent=raw;label.className='qtyi-row-label';label.textContent='자세히';button.append(preview,label);note.append(button);

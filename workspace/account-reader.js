@@ -41,7 +41,7 @@
  function common(arr){
   put(arr,0,'QTY','Insight','마켓 브리핑','가상계좌 관리','브리핑 원문','원장 상세','QTY 가상매매',original[7],'조회 전용','QTY','KST','발행 자료');
   put(arr,15,'워크스페이스');put(arr,18,'종합 시황 브리핑');put(arr,20,'브리핑 원문');put(arr,22,'원장 상세');put(arr,24,'가상계좌 관리');put(arr,25,'QTY 가상계좌');
-  for(const [j,n] of ['큐비','큐로','큐디'].entries()){put(arr,27+j*4,n,'모의계좌','','');click(parent(27+j*4),()=>location.assign('accounts.html?owner='+j))}
+  for(const [j,n] of ['큐비','큐로','큐디'].entries()){put(arr,27+j*4,n,P.terms.account,'','');click(parent(27+j*4),()=>location.assign('accounts.html?owner='+j))}
   disableDecoration(document.querySelector('aside [class*="94%"]'));put(arr,39,'데이터 출처','QTY');for(const a of document.querySelectorAll('[data-path]'))a.href=({'market-briefing':'index.html','virtual-accounts':'accounts.html','quotes-chart':'briefing-detail.html','quick-order':'account-detail.html'})[a.dataset.path];
   for(const i of [6,12,13])action(i,gotoDetail);
  }
@@ -85,22 +85,22 @@
    const ordered=holds.map(([code],j)=>({name:displayName(code),value:values[j]})).filter(x=>Number.isFinite(x.value)).sort((x,y)=>y.value-x.value);
    const legendPositions=ordered.length<=4?ordered:[...ordered.slice(0,3),{name:'기타 보유종목',value:ordered.slice(3).reduce((n,x)=>n+x.value,0)}];
    qdNote.hidden=!qa&&!a.qro&&!a.qbLedger;qdNote.textContent=qa?QD.note(s.qd,qa,qr):a.qbLedger?('Google Drive 직접 수신 · '+a.day+' 원장 · 실제 주문 없음 · '+(qbRef?valuationDate+' 평가 (운영 정본 미확정, 비용 전)':'정규장 종가 미확정 · 평가손익 유보')+' · 매도는 원장 모의체결 기록 기준 (접수시각 미입증)'):a.qro?(qro?(qro.started?qro.scope:'계좌 시작 전')+' · '+qro.day+' · '+qro.status:'QTY 시장 판단 엔진과 연동되는 통합계좌의 공개 원장 미연결. 이전 분리계좌 영수증은 과거 기록에서만 조회합니다.'):'';qroArchive.hidden=qroSignals.hidden=!a.qro;
-   put(v,41,'QTY 가상매매',original[42],a.origin,'원장 유형',a.candidates?'사전검증':'모의계좌','기준일',a.day);
-   accounts.forEach((x,j)=>{const value=fmt(x.cash),desc=x.unavailable?'원장 미연결':x.candidates?'후보 '+x.candidates.length+'건':'현금 잔고';const el=block('Account '+(j+1));put(v,[50,55,60,65,70][j],x.name,x.qro?'롱·숏 통합계좌':x.candidates?'사전검증':'모의계좌',value,desc);el.style.outline=j===active?'2px solid #334155':'';el.setAttribute('aria-pressed',String(j===active));click(el,()=>{active=j;side='';search='';render()})});
-   v[48]=active===0?'선택':'';put(v,75,'원장 상세');action(75,gotoDetail);action(76,gotoDetail);put(v,77,'QTY 모의원장',a.name,a.day,'출처',a.origin);
-   put(v,82,qr||qbRef&&a.qbLedger?'총 평가금액 (참고)':'총 평가금액',fmt(total),'원','평가 기준',valuationDate,'누적손익 / 수익률'+(a.qbLedger?(s.qb?.history?.some(h=>h.transactions.some(t=>Number.isFinite(t.fee)&&t.fee>0))?' (기록 비용 반영)':' (비용 전)'):''),P.signed(result?.cumulative),P.pct(result?.cumulativeRate),a.qbLedger?'당일 실현손익 (비용 전)':'누적 실현손익',P.signed(br?.pnl??qs?.realized),'현금 잔고',fmt(a.cash),'원','보유주식 평가액',fmt(stock));
+   put(v,41,'QTY 가상매매',original[42],a.origin,'원장 유형',a.candidates?'사전검증':P.terms.account,'기준일',a.day);
+   accounts.forEach((x,j)=>{const value=fmt(x.cash),desc=x.unavailable?'원장 미연결':x.candidates?'후보 '+x.candidates.length+'건':'현금 잔고';const el=block('Account '+(j+1));put(v,[50,55,60,65,70][j],x.name,x.qro?'롱·숏 통합계좌':x.candidates?'사전검증':P.terms.account,value,desc);el.style.outline=j===active?'2px solid #334155':'';el.setAttribute('aria-pressed',String(j===active));click(el,()=>{active=j;side='';search='';render()})});
+   v[48]=active===0?'선택':'';put(v,75,'원장 상세');action(75,gotoDetail);action(76,gotoDetail);put(v,77,'QTY 가상매매 원장',a.name,a.day,'출처',a.origin);
+   put(v,82,P.terms.assets+(qr||qbRef&&a.qbLedger?' (참고)':''),fmt(total),'원','평가 기준',valuationDate,P.terms.cumulative+(a.qbLedger?(s.qb?.history?.some(h=>h.transactions.some(t=>Number.isFinite(t.fee)&&t.fee>0))?' (기록 비용 반영)':' (비용 전)'):''),P.signed(result?.cumulative),P.pct(result?.cumulativeRate),a.qbLedger?'당일 실현손익 (비용 전)':'누적 실현손익',P.signed(br?.pnl??qs?.realized),P.terms.cash,fmt(a.cash),'원',P.terms.stock,fmt(stock));
    const weightBar=block('Ledger Financial').querySelector('[class*="72.67%"]');if(weightBar)weightBar.style.width=(weight??0)+'%';
-   put(v,97,'투자원금',fmt(initialCapital),'체결 건수',a.count??a.fills?.length??'—','보유 종목',known?holds.length+'종목':'—','주식 자산 비중',weight===null?'—':weight.toFixed(2)+'%');
+   put(v,97,'투자원금',fmt(initialCapital),'체결 건수',a.count??a.fills?.length??'—','보유종목',known?holds.length+'종목':'—','주식 비중',weight===null?'—':weight.toFixed(2)+'%');
    for(const [i,t] of [[106,'큐비'],[108,'큐로'],[110,'큐디'],[112,'원장 상세']]){v[i]=t;action(i,i===112?gotoDetail:()=>{active={106:0,108:1,110:2}[i];render()})}
-   put(v,113,'포트폴리오 비중',a.day);legendPositions.forEach((p,j)=>{v[115+j]=total?p.name+' '+(100*p.value/total).toFixed(2)+'%':''});v[119]=total?'현금 '+(100*a.cash/total).toFixed(2)+'%':'비중 미제공';
+   put(v,113,P.terms.allocation,a.day);legendPositions.forEach((p,j)=>{v[115+j]=total?p.name+' '+(100*p.value/total).toFixed(2)+'%':''});v[119]=total?'현금 '+(100*a.cash/total).toFixed(2)+'%':'비중 미제공';
    put(v,120,'누적 자산 추이','시계열 미제공','',a.origin);disableDecoration(block('Yield Trajectory').querySelector('svg'));
    const meter=block('Inline Visual').firstElementChild;if(meter){[...meter.children].forEach((el,j)=>{el.style.width=total?((j===4?a.cash:legendPositions[j]?.value||0)*100/total)+'%':'0%'})}
-   put(v,125,a.candidates?'진입 후보와 청산 조건':'보유종목 잔고 평가',a.candidates?a.candidates.length+'개 후보':known?holds.length+'종목':'상세 미수신',a.candidates?a.day:valuationDate);action(128,()=>location.reload());
+   put(v,125,a.candidates?'진입 후보 · 청산 조건':P.terms.holdings,a.candidates?a.candidates.length+'개 후보':known?holds.length+'종목':'상세 미수신',a.candidates?a.day:valuationDate);action(128,()=>location.reload());
    for(let i=129;i<=136;i++)v[i]=original[i];v[137]='원장 유형';if(a.candidates)put(v,129,'종목명 / 코드','기간','진입 근거','청산 조건','판정','','','','상태');
    const positions=a.candidates||holds;
    for(let j=0;j<Math.max(1,positions.length)&&j<4;j++){const i=138+16*j;if(a.candidates&&positions[j]){const r=positions[j];put(v,i,r.name,r.code,r.period,'',r.entry_basis,'',r.exit_condition,'',r.note);v[i+14]='검증 전'}else if(qa&&positions[j]){const p=qa.positions[j];put(v,i,p.name,p.code,p.quantity,'주',QD.fmt(p.average_entry),'원',QD.fmt(QD.mark(s.qd,p)),'원',fmt(values[j]),'원','—','','—','—','모의','')}else if(positions[j]){const [code,q]=positions[j];put(v,i,code,'ETF',q,'주','—','',fmt(s.marks[code]?.price),'원',fmt(values[j]),'원','—','','—',total?(100*values[j]/total).toFixed(2)+'%':'—','모의','')}else put(v,i,known?'보유 없음':a.candidates?'후보 없음':'개별 잔고 미수신')}
-   showRows('Row ',Math.max(1,positions.length),4);put(v,202,'보유 합계','매입원가',fmt(result?.cost),'평가액',fmt(stock),'평가손익',P.signed(result?.pnl),'평가수익률',P.pct(result?.rate));
-   put(v,212,qa||a.qro||a.qbLedger?'가상매매 거래 원장':a.fills?'해당 영수증의 신규 체결':'체결 및 매매내역','기준일','','','','상세 조회');action(217,gotoDetail);const fills=a.fills||[],filtered=fills.filter(f=>(!side||f.side===side)&&(!search||((qa||a.qbLedger)?(f.name+' '+f.code).includes(search):f.code.includes(search))));
+   showRows('Row ',Math.max(1,positions.length),4);put(v,202,'보유 합계','매입원가',fmt(result?.cost),'평가금액',fmt(stock),'평가손익',P.signed(result?.pnl),'평가수익률',P.pct(result?.rate));
+   put(v,212,P.terms.ledger,'기준일','','','','상세 조회');action(217,gotoDetail);const fills=a.fills||[],filtered=fills.filter(f=>(!side||f.side===side)&&(!search||((qa||a.qbLedger)?(f.name+' '+f.code).includes(search):f.code.includes(search))));
    put(v,219,a.unavailable?'전체 미연결':'전체 '+(a.count??fills.length),a.count||a.unavailable?'매수 미확인':'매수 '+fills.filter(f=>f.side==='BUY').length,a.count||a.unavailable?'매도 미확인':'매도 '+fills.filter(f=>f.side==='SELL').length,'');for(const [j,x] of ['','BUY','SELL'].entries())action(219+j,()=>{side=x;render()});
    for(let i=224;i<=231;i++)v[i]=original[i];filtered.slice(0,4).forEach((f,j)=>{put(v,232+j*13,f.executed_at.slice(11,19),'',qa?f.name:f.code,qa?f.code:'ETF',f.side==='BUY'?'매수':'매도',f.filled,'주',fmt(f.price),'원',fmt(qa?f.amount:f.price*f.filled),'원','—',qa?'모의':'체결')});
    if(!filtered.length)v[232]=a.unavailable?'현재 통합계좌 원장 미연결':a.count?'영수증에 개별 체결 미수록':'해당 체결 없음';showRows('Execution ',Math.max(1,filtered.length),4);put(v,286,a.origin+' · '+a.day,a.qro?'조회 범위 체결':'영수증 체결',a.unavailable?'—':a.count??fills.length,'','');
