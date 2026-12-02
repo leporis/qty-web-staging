@@ -6,6 +6,17 @@
  if(!root.classList.contains('qty-insight-publication')||!root.dataset.qtyiView?.startsWith('paper'))return;
  const main=document.querySelector('main');if(!main)return;
  const norm=s=>s.replace(/\s+/g,' ').trim();
+ const operational=new URLSearchParams(location.search).get('input')!=='stitch';
+ if(operational){root.dataset.qtyiFold='active';const style=document.createElement('style');style.textContent="\nhtml[data-qtyi-fold=\"active\"] main table[data-qtyi-ledger]{table-layout:auto!important;width:max-content!important;min-width:100%}\nhtml[data-qtyi-fold=\"active\"] main table[data-qtyi-ledger] [data-qtyi-name]{min-width:130px;white-space:nowrap;word-break:normal;overflow-wrap:normal}\nhtml[data-qtyi-fold=\"active\"] main table[data-qtyi-ledger] [data-qtyi-code]{min-width:78px;white-space:nowrap;word-break:normal;overflow-wrap:normal}\nhtml[data-qtyi-fold=\"active\"] main table[data-qtyi-ledger] [data-qtyi-side]{min-width:48px;white-space:nowrap}\nhtml[data-qtyi-fold=\"active\"] main table[data-qtyi-ledger] [data-qtyi-fold-cell]{min-width:152px;max-width:240px;word-break:keep-all}\nhtml[data-qtyi-fold=\"active\"] .qtyi-fold{width:172px;max-width:100%;line-height:1.5}\nhtml[data-qtyi-fold=\"active\"] .qtyi-fold summary{cursor:pointer;white-space:normal;word-break:keep-all;color:inherit}\nhtml[data-qtyi-fold=\"active\"] .qtyi-fold-preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}\nhtml[data-qtyi-fold=\"active\"] .qtyi-fold-label{display:block;color:#1d4ed8;font-size:14px;font-weight:600;text-decoration:underline;white-space:nowrap;margin-top:3px}\nhtml[data-qtyi-fold=\"active\"] .qtyi-fold[open] .qtyi-fold-preview{display:none}\nhtml[data-qtyi-fold=\"active\"] .qtyi-fold-full{white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;margin-top:6px}\nhtml[data-qtyi-fold=\"active\"] :is(.qty-account-table,#holdings,#trades){overflow:auto!important;scrollbar-width:auto}\nhtml[data-qtyi-fold=\"active\"] :is(.qty-account-table,#holdings,#trades)::-webkit-scrollbar{display:block!important;width:10px;height:10px}\nhtml[data-qtyi-fold=\"active\"] :is(.qty-account-table,#holdings,#trades)::-webkit-scrollbar-thumb{background:#b7c4d2;border-radius:5px}\nhtml[data-qtyi-fold=\"active\"] .qty-six-accounts{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important}\nhtml[data-qtyi-fold=\"active\"] .qty-six-accounts>button>div.items-baseline{flex-direction:column;align-items:flex-start;gap:2px;white-space:nowrap;word-break:normal;overflow-wrap:normal}\nhtml[data-qtyi-fold=\"active\"] .qty-six-accounts>button>div.items-baseline>span{white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}\nhtml[data-qtyi-fold=\"active\"] #tabs small{white-space:nowrap;word-break:normal;overflow-wrap:normal}\n";document.head.append(style);}
+ function fold(el,h){
+ if(!/^(진입 근거|청산 조건|판단 근거|매매 근거|비고)$/.test(h)||el.children.length)return;
+ const raw=el.textContent;if([...raw.trim()].length<=36)return;
+ const d=document.createElement('details');d.className='qtyi-fold';
+ const s=document.createElement('summary'),p=document.createElement('span'),label=document.createElement('span'),full=document.createElement('div');
+ p.className='qtyi-fold-preview';p.textContent=[...raw.trim()].slice(0,36).join('')+'…';label.className='qtyi-fold-label';label.textContent='자세히 펼치기';
+ full.className='qtyi-fold-full';full.textContent=raw;s.append(p,label);d.append(s,full);
+ d.addEventListener('toggle',()=>{label.textContent=d.open?'접기':'자세히 펼치기'});el.replaceChildren(d);
+}
  const numeric=/^(?:보유수량|수량|평균매입가|평균매수가|매입단가|매입가|평가단가|평가금액|매입원가|거래금액|체결금액|체결가|매수가\s*\/\s*매도가|매수가|매도가|모의 비용|수수료|비용|평가손익|실현손익|손익|수익률|비중)(?:\s*\([^)]*\))?$/;
  const dateHeader=/^(?:거래일시|거래일|체결일시|체결일|일자|날짜)(?:\s*\([^)]*\))?$/;
  const statusHeader=/^청산 조건 충족 여부$/;
@@ -19,15 +30,15 @@
   const dateCol=headers.findIndex(x=>dateHeader.test(x));
   const qroDetail=root.dataset.qtyiView==='paper-detail'&&/^#qro-(owned|inverse)$/.test(location.hash)&&table.closest('#trades')&&headers.at(-1)==='비고';
   const groups=new Map();let prior=null;
-  function cell(el,i,isHeader){const h=headers[i]||'';set(el,'data-qtyi-numeric',numeric.test(h)?'':null);set(el,'data-qtyi-date',dateHeader.test(h)?'':null);set(el,'data-qtyi-basis',/^(진입 근거|청산 조건)$/.test(h)?'':null);set(el,'data-qtyi-status',statusHeader.test(h)?(isHeader?'':(status[norm(el.textContent)]||'')):null);}
+  function cell(el,i,isHeader){const h=headers[i]||'';set(el,'data-qtyi-numeric',numeric.test(h)?'':null);set(el,'data-qtyi-date',dateHeader.test(h)?'':null);set(el,'data-qtyi-basis',/^(진입 근거|청산 조건)$/.test(h)?'':null);if(operational){set(el,'data-qtyi-name',/^(종목명|종목|종목명\s*[·/]\s*코드)$/.test(h)?'':null);set(el,'data-qtyi-code',/^(코드|종목코드)$/.test(h)?'':null);set(el,'data-qtyi-side',h==='구분'?'':null);set(el,'data-qtyi-fold-cell',/^(진입 근거|청산 조건|판단 근거|매매 근거|비고)$/.test(h)?'':null);}set(el,'data-qtyi-status',statusHeader.test(h)?(isHeader?'':(status[norm(el.textContent)]||'')):null);}
   [...head.cells].forEach((c,i)=>cell(c,i,true));
   for(const body of table.tBodies)for(const row of body.rows){
    const cells=[...row.cells];let day=null;
    if(cells.length===headers.length&&cells.every(c=>c.colSpan===1)){
-    cells.forEach((c,i)=>cell(c,i,false));
+    cells.forEach((c,i)=>{cell(c,i,false);if(operational)fold(c,headers[i]||'');});
     if(dateCol>=0)day=dateOf(cells[dateCol].textContent);
     else if(qroDetail)day=dateOf(cells.at(-1).textContent);
-   }else for(const c of cells){for(const k of ['numeric','date','basis','status'])set(c,'data-qtyi-'+k,null)}
+   }else for(const c of cells){for(const k of ['numeric','date','basis','status','name','code','side','fold-cell'])set(c,'data-qtyi-'+k,null)}
    if(day&&!groups.has(day))groups.set(day,groups.size%2);
    set(row,'data-qtyi-day-band',day?groups.get(day):null);
    set(row,'data-qtyi-day-boundary',day&&prior!==null&&day!==prior?'':null);
