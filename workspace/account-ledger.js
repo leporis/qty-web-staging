@@ -65,6 +65,7 @@ async function accounts(){
   put('value-cumulative',P.signed(result?.cumulative)+(Number.isFinite(result?.cumulative)?'원':'')+' / '+P.pct(result?.cumulativeRate)+(bs?' (비용 전)':''));
   put('value-realized',P.signed(real?.pnl??qs?.realized)+(Number.isFinite(real?.pnl??qs?.realized)?'원':'')+(real?' / '+P.pct(real.rate)+' (당일 · 비용 전)':qa?' (누적)':''));
   by('alloc-box').hidden=!(total>0);by('alloc-bar').style.width=total>0?(100*stock/total)+'%':'0';
+  put('allocation',Number.isFinite(stock)&&Number.isFinite(cash)&&total>0?'주식 '+(100*stock/total).toFixed(2)+'% · 현금 '+(100*cash/total).toFixed(2)+'%':'자산 비중 미확인');
   table('holdings',['종목명','수량','평균매입가','평가단가','매입원가'],hold.map(h=>[h[0],...h.slice(2)]),note);put('total',hold.length?'원문 보유 '+hold.length+'종목':'');
   if(active==='큐로'){by('asof').parentElement.querySelector('h2').textContent='통합계좌 잔고';table('holdings',QRO.posHeaders,QRO.posRows(qro),note);}else if(qa){by('asof').parentElement.querySelector('h2').textContent='보유종목 · 진입 근거 · 청산 조건';table('holdings',QD.posHeaders,QD.posRows(qd,qa,qr),note);}else if(active.startsWith('큐디')&&qd){
    const rows=qd.rows.filter(r=>r.period===active.split(' · ')[1]);
