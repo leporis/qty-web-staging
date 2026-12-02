@@ -29,18 +29,19 @@ window.QTYQROView=(()=>{
  }
  function published(qro){const x=qro?.current;if(!record(x)||x.schema!=='QTY_INSIGHT_QRO_SINGLE_ACCOUNT_V1'||x.publication_approved!==true||x.account_revision!=='SINGLE_ACCOUNT_R1'||x.order_execution!==false||!stamp(x.published_at)||!stamp(x.payload?.checked)||Date.parse(x.published_at)<Date.parse(x.payload.checked))return null;return project(x.payload,'공개 승인 큐로 통합계좌 스냅샷');}
  function local(p){return project(p,'이 브라우저에서 연 큐로 원장 · 외부 발행 없음');}
- const posHeaders=['종목코드','보유수량','평가단가','평가금액','가격 기준시각 (KST)','호가 상태'];
- const posRows=a=>Object.entries(a?.hold||{}).map(([c,q])=>[c,fmt(q),fmt(a.marks[c]?.price),num(a.marks[c]?.price)?fmt(q*a.marks[c].price):'—',ts(a.marks[c]?.at),a.marks[c]?.status||'—']);
- const tradeHeaders=['거래일시 (KST)','종목코드','구분','수량','체결가','체결금액','모의 비용','판단시각 (KST)','호가 기준시각 (KST)','비고'];
- const tradeRows=(a,filter='',side='')=>(a?.fills||[]).filter(f=>(!side||f.side===side)&&(!filter||f.code.includes(filter))).map(f=>[ts(f.executed_at),f.code,f.side==='BUY'?'매수':'매도',fmt(f.filled),fmt(f.price),fmt(f.amount),fmt(f.fee),ts(f.decided),ts(f.quote_at),[f.legacy?'종가 모형':null,f.reason].filter(Boolean).join(' · ')||'—']);
+ const nameFor=c=>({'122630':'KODEX 레버리지','233740':'KODEX 코스닥150레버리지'}[c]||'종목명 미확인');
+ const posHeaders=['종목명','보유수량','평가단가','평가금액','평가손익','평가수익률','가격 기준시각 (KST)','호가 상태'];
+ const posRows=a=>Object.entries(a?.hold||{}).map(([c,q])=>[nameFor(c),fmt(q),fmt(a.marks[c]?.price),num(a.marks[c]?.price)?fmt(q*a.marks[c].price):'—','—','—',ts(a.marks[c]?.at),a.marks[c]?.status||'—']);
+ const tradeHeaders=['거래일시 (KST)','종목명','구분','수량','체결가','체결금액','모의 비용','실현손익','실현수익률','판단시각 (KST)','호가 기준시각 (KST)','비고'];
+ const tradeRows=(a,filter='',side='')=>(a?.fills||[]).filter(f=>(!side||f.side===side)&&(!filter||(nameFor(f.code)+' '+f.code).includes(filter))).map(f=>[ts(f.executed_at),nameFor(f.code),f.side==='BUY'?'매수':'매도',fmt(f.filled),fmt(f.price),fmt(f.amount),fmt(f.fee),'—','—',ts(f.decided),ts(f.quote_at),[f.legacy?'종가 모형':null,f.reason].filter(Boolean).join(' · ')||'—']);
  const signalHeaders=['판단시각 (KST)','KOSPI','KOSDAQ','판단·주문 상태','결과시각 (KST)'];
  function table(headers,records){const t=document.createElement('table'),h=t.createTHead().insertRow();for(const n of headers){const th=document.createElement('th');th.scope='col';th.textContent=n;h.append(th);}const b=t.createTBody();for(const row of records){const r=b.insertRow();for(const v of row)r.insertCell().textContent=String(v??'—');}return t;}
  function archive(parent,qro,open=false){parent.replaceChildren();const p=qro?.ledger_proof;if(!record(p?.account)||!Array.isArray(p.new_fills)||!stamp(qro.finished_at))return false;
   const details=document.createElement('details');details.dataset.qroArchive='';details.open=open;const title=document.createElement('summary');title.textContent='이전 분리계좌 기록 · 현재 계좌에 합산하지 않음';details.append(title);const note=document.createElement('p');note.textContent='과거 영수증 '+ts(qro.finished_at)+' KST · 통합 전 기록만 표시';details.append(note);
-  const records=[];for(const mode of ['owned','inverse']){const a=p.account[mode];if(!record(a))continue;const hold=record(a.hold)?Object.entries(a.hold).filter(([c,q])=>code(c)&&qty(q)).map(([c,q])=>c+' '+fmt(q)+'주').join(', '):'—';records.push([mode==='owned'?'기존 owned':'기존 inverse',fmt(a.cash),hold||'보유 없음']);}details.append(table(['이전 모드','기록 현금','기록 잔고'],records));
-  const trades=p.new_fills.filter(f=>['owned','inverse'].includes(f?.mode)&&code(f.code)&&qty(f.filled)&&f.filled>0).map(f=>[f.mode,ts(f.executed_at),f.code,f.side==='BUY'?'매수':f.side==='SELL'?'매도':'—',fmt(f.filled),fmt(f.price)]);details.append(table(['이전 모드','체결일시 (KST)','종목코드','구분','수량','체결가'],trades));parent.append(details);return true;
+  const records=[];for(const mode of ['owned','inverse']){const a=p.account[mode];if(!record(a))continue;const hold=record(a.hold)?Object.entries(a.hold).filter(([c,q])=>code(c)&&qty(q)).map(([c,q])=>nameFor(c)+' '+fmt(q)+'주').join(', '):'—';records.push([mode==='owned'?'기존 owned':'기존 inverse',fmt(a.cash),hold||'보유 없음']);}details.append(table(['이전 모드','기록 현금','기록 잔고'],records));
+  const trades=p.new_fills.filter(f=>['owned','inverse'].includes(f?.mode)&&code(f.code)&&qty(f.filled)&&f.filled>0).map(f=>[f.mode,ts(f.executed_at),nameFor(f.code),f.side==='BUY'?'매수':f.side==='SELL'?'매도':'—',fmt(f.filled),fmt(f.price)]);details.append(table(['이전 모드','체결일시 (KST)','종목명','구분','수량','체결가'],trades));parent.append(details);return true;
  }
  function signals(parent,a){parent.replaceChildren();if(!a)return;const d=document.createElement('details');d.dataset.qroSignals='';const s=document.createElement('summary');s.textContent='판단·주문 기록 ('+a.signals.length+'건 · API 조회 범위)';d.append(s,table(signalHeaders,a.signals.map(x=>x.row)));parent.append(d);}
  const missing=()=>({name:'큐로',origin:'통합계좌 공개 원장 미연결',day:'—',cash:null,unavailable:true});
- return Object.freeze({published,local,missing,posHeaders,posRows,tradeHeaders,tradeRows,archive,signals});
+ return Object.freeze({published,local,missing,nameFor,posHeaders,posRows,tradeHeaders,tradeRows,archive,signals});
 })();
