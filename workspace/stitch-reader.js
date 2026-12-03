@@ -18,7 +18,7 @@
  function click(el,fn){if(!el)return;el.onclick=e=>{e.preventDefault();fn()};if(!el.matches('a,button,input,select')){el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}}}}
  function action(i,fn){click(parent(i).closest('button,a')||parent(i),fn)}
  const fmt=n=>Number.isFinite(n)?n.toLocaleString('ko-KR'):'—';
- const dateOf=p=>p.title.slice(0,10),clock=p=>p?.title?.slice(11,16)||'—';
+ const dateOf=p=>p.day,clock=p=>p?(p.time||'시각 미기재'):'—';
  const lines=p=>(p?.body||'').split(/\n+|(?<=다\.)\s+/).map(s=>s.trim()).filter(s=>s&&!/^\[|^관측시각|^기준시각/.test(s));
  const gotoDetail=()=>location.assign(detail);
  const data=()=>original.map((v,i)=>parent(i).closest('.material-symbols-outlined')?v:'');
@@ -40,11 +40,29 @@
  async function market(){
   let posts;try{posts=await fetchJSON(location.hostname.endsWith('github.io')?'../briefings/posts.json':'https://raw.githubusercontent.com/leporis/qtyinsight/main/briefings/posts.json')}catch{posts=await fetchJSON('posts.json')}
   if(!Array.isArray(posts))throw Error('공개 브리핑 계약 불일치');
-  const validStamp=p=>{if(typeof p?.id!=='string'||!p.id||typeof p.body!=='string'||typeof p.category!=='string'||typeof p.title!=='string'||!/^\d{4}-\d\d-\d\d (?:[01]\d|2[0-3]):[0-5]\d(?:\s|$)/.test(p.title))return false;const d=p.title.slice(0,10);return Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d};
-  const originals=posts.length,counts=new Map();for(const p of posts)if(typeof p?.id==='string')counts.set(p.id,(counts.get(p.id)||0)+1);
-  posts=posts.filter(p=>validStamp(p)&&counts.get(p.id)===1).sort((a,b)=>b.title.slice(0,16).localeCompare(a.title.slice(0,16)));if(!posts.length)throw Error('유효한 발행회차 없음');
-  const missing=originals-posts.length,requested=new URLSearchParams(location.hash.slice(1)).get('post');let selected=posts.find(p=>p.id===requested)||posts[0];let feedPage=0,feedFilter='전체';const days=[...new Set(posts.map(dateOf))];
+  const catalog=QTYInsightBriefings.catalog(posts);
+  posts=catalog.posts;
+  let selected,feedPage=0,feedFilter='전체';
+  const days=[...new Set(posts.map(dateOf))];
   const phases=['장전','장중','섹터 모멘텀','장마감','야간'],categories=['전체',...phases,'사전관찰'];
+  const main=document.querySelector('main'),notice=document.createElement('section');
+  notice.className='px-6 py-4';notice.style.marginTop='var(--qty-nav-height, 4rem)';notice.setAttribute('role','status');main.before(notice);
+  function fromHash(){
+   const requested=new URLSearchParams(location.hash.slice(1)).get('post');
+   const match=requested===null?posts[0]:posts.find(p=>p.id===requested);
+   notice.replaceChildren();notice.hidden=!!match;main.hidden=!match;
+   if(!match){
+    selected=null;
+    const message=document.createElement('p');message.textContent=requested===null?'확인 가능한 회차가 없습니다.':'요청한 회차를 확인할 수 없습니다.';
+    notice.append(message);
+    if(posts.length){const latest=document.createElement('a');latest.href='#post='+encodeURIComponent(posts[0].id);latest.textContent='최근 브리핑';notice.append(latest,' · ')}
+    const board=document.createElement('a');board.href='../briefings/';board.textContent='전체 게시판';notice.append(board);
+    return;
+   }
+   if(selected?.day!==match.day){feedPage=0;feedFilter='전체'}
+   selected=match;render();
+  }
+  function select(p){if(p)location.hash='post='+encodeURIComponent(p.id)}
   const paragraphs=p=>(p?.body||'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
   const clip=(s,n=240)=>{const v=Array.from(s||'');return v.length>n?v.slice(0,n).join('')+'…':v.join('')};
   const detailFor=p=>'briefing-detail.html#'+encodeURIComponent(p.id);
@@ -52,25 +70,32 @@
   const filter=document.createElement('select');filter.setAttribute('aria-label','브리핑 유형');for(const c of categories){const o=document.createElement('option');o.value=o.textContent=c;filter.append(o)}
   const prevBtn=document.createElement('button'),nextBtn=document.createElement('button'),pageText=document.createElement('span'),allLink=document.createElement('a'),unverified=document.createElement('span');prevBtn.type=nextBtn.type='button';prevBtn.textContent='이전';nextBtn.textContent='다음';pageText.setAttribute('aria-live','polite');allLink.textContent='선택 회차 원문';unverified.className='qtyi-feed-note';controls.append(filter,prevBtn,pageText,nextBtn,allLink,unverified);
   const first=block('Feed Item 1');if(!first)throw Error('기존 브리핑 목록 호스트 없음');first.parentElement.after(controls);
+  const flowHost = block('Sentiment & Order Flow Matrix');
+  const sampleFlow = block('Fear & Greed Dial').parentElement;
+  sampleFlow.style.display = 'none';
+  const showFlow = window.QTYInsightBriefingFlow.connect(flowHost);
   function render(){
-   const v=data();common(v);const day=dateOf(selected),today=posts.filter(p=>dateOf(p)===day),paras=paragraphs(selected),select=p=>{if(p){const changed=dateOf(p)!==day;selected=p;if(changed){feedPage=0;feedFilter='전체'}history.replaceState(null,'','#post='+encodeURIComponent(p.id));render()}};
+   const v=data();common(v);const day=dateOf(selected),today=posts.filter(p=>dateOf(p)===day),paras=paragraphs(selected);
+   const selectedDetail=detailFor(selected);
+   for(const i of [6,12,13])action(i,()=>location.assign(selectedDetail));
+   for(const link of document.querySelectorAll('[data-path="quotes-chart"]'))link.href=selectedDetail;
    put(v,43,day,new Intl.DateTimeFormat('ko-KR',{weekday:'long',timeZone:'UTC'}).format(new Date(day+'T00:00:00Z')));copy(v,46,47,48,50,54,56);
-   put(v,51,'공개 브리핑',clock(selected)+' KST');action(41,()=>select(posts.find(p=>dateOf(p)===days[Math.min(days.length-1,days.indexOf(day)+1)])));action(45,()=>select(posts.find(p=>dateOf(p)===days[Math.max(0,days.indexOf(day)-1)])));action(46,()=>select(posts.find(p=>dateOf(p)<day)));action(47,()=>select(posts[0]));action(48,()=>select(posts.find(p=>Date.parse(day)-Date.parse(dateOf(p))>=7*86400000)));v[50]='증시 캘린더';action(50,()=>location.assign('calendar.html?date='+encodeURIComponent(day)));action(54,()=>print());action(56,()=>location.reload());
+   put(v,51,'공개 브리핑',QTYInsightBriefings.timeLabel(selected));action(41,()=>select(posts.find(p=>dateOf(p)===days[Math.min(days.length-1,days.indexOf(day)+1)])));action(45,()=>select(posts.find(p=>dateOf(p)===days[Math.max(0,days.indexOf(day)-1)])));action(46,()=>select(posts.find(p=>dateOf(p)<day)));action(47,()=>select(posts[0]));action(48,()=>select(posts.find(p=>Date.parse(day)-Date.parse(dateOf(p))>=7*86400000)));v[50]='증시 캘린더';action(50,()=>location.assign('calendar.html?date='+encodeURIComponent(day)));action(54,()=>print());action(56,()=>location.reload());
    for(let j=0;j<5;j++){
     const p=today.find(p=>p.category===phases[j]),c=block((j+1)+'. '),time=clock(p),desc=p?clip(paragraphs(p)[0],120):'발행 전';
     const specs=[[57,59,60,61],[62,64,66,67],[68,70,72,73],[74,76,77,78],[79,81,82,83]][j];[time,phases[j],p?'발행':'대기',desc].forEach((x,k)=>v[specs[k]]=x);if(j===1)v[63]='QTY';if(j===2)v[69]='MOMENTUM';c.style.outline=p?.id===selected.id?'2px solid #ef4444':'';click(c,()=>select(p));
    }
    // Do not label arbitrary prose as a structured market, theme or stock observation.
-   put(v,84,selected.category,'공개 원문',clock(selected)+' KST','원문 보기',selected.title,clip(paras[0],300));action(87,()=>openText(selected));
+   put(v,84,selected.category,'공개 원문',QTYInsightBriefings.timeLabel(selected),'원문 보기',selected.title,clip(paras[0],300));action(87,()=>openText(selected));
    for(let j=0;j<3;j++)put(v,90+2*j,'본문 발췌 '+(j+1),paras[j+1]?clip(paras[j+1]):'추가 문단 없음');
-   put(v,96,'투자심리 · 투자자별 수급','구조화 자료 미연결','—','','투자심리 지표','수치 미제공','');disableDecoration(block('Fear & Greed').querySelector('[stroke-dasharray]'));
-   ['외국인','기관','개인'].forEach((n,j)=>put(v,103+j*4,n,'','—','구조화 수급 미제공'));
+   put(v,96,'투자심리 · 투자자별 수급');
+   showFlow(selected);
    // Keep all dated public posts reachable, rather than silently dropping the fifth and later entries.
    const visible=today.filter(p=>feedFilter==='전체'||p.category===feedFilter),totalPages=Math.max(1,Math.ceil(visible.length/4));feedPage=Math.max(0,Math.min(feedPage,totalPages-1));
    put(v,116,'회차별 브리핑',today.length+'건','전체','장전','장중','섹터 모멘텀');for(const [j,c] of ['전체','장전','장중','섹터 모멘텀'].entries()){action(118+j,()=>{feedFilter=c;feedPage=0;render()});parent(118+j).setAttribute('aria-pressed',String(feedFilter===c));}
    const rows=visible.slice(feedPage*4,feedPage*4+4);[122,129,135,141].forEach((i,j)=>{const p=rows[j];if(!p)return;put(v,i,clock(p),p.category,p.title.slice(11));v[[127,133,139,145][j]]=clip(paragraphs(p)[0],140);click(block('Feed Item '+(j+1)),()=>select(p))});showRows('Feed Item ',rows.length,4);
    filter.value=feedFilter;filter.onchange=()=>{feedFilter=filter.value;feedPage=0;render()};prevBtn.disabled=feedPage===0;nextBtn.disabled=feedPage+1>=totalPages;prevBtn.onclick=()=>{feedPage--;render()};nextBtn.onclick=()=>{feedPage++;render()};pageText.textContent=visible.length?`${feedPage*4+1}–${feedPage*4+rows.length} / ${visible.length}건`:'선택 유형의 발행 원문 0건';allLink.href=detailFor(selected);
-   unverified.replaceChildren();if(requested&&!posts.some(p=>p.id===requested))unverified.append(document.createTextNode('요청한 회차를 확인할 수 없어 최신 원문을 표시합니다. '));if(missing){unverified.append(document.createTextNode('시각·식별자 미확인 원문 '+missing+'건 · '));const l=document.createElement('a');l.href='../briefings/';l.textContent='전체 게시판';unverified.append(l)}
+   unverified.replaceChildren();if(catalog.excluded){unverified.append(document.createTextNode('날짜·시각 또는 식별자 미확인 원문 '+catalog.excluded+'건 · '));const l=document.createElement('a');l.href='../briefings/';l.textContent='전체 게시판';unverified.append(l)}
    const prev=posts.filter(p=>dateOf(p)<day);put(v,148,'이전 브리핑',prev[0]?dateOf(prev[0]):'');for(const [j,idx] of [151,160].entries()){if(prev[j]){put(v,idx,prev[j].category,clock(prev[j]),clip(paragraphs(prev[j])[0],180));click(block(j?'Morning Theme':'US Close'),()=>select(prev[j]))}}
    // Public posts have no QTY structured fields. Keep their original text; do not synthesize a stock or sector list.
    put(v,167,'업종 · 테마 동향','구조화 자료 미연결');put(v,169,'','구조화 업종·테마 자료 미제공','원문에서 관련 내용을 확인하세요.');showRows('Row ',1,5);
@@ -78,7 +103,8 @@
    for(const k of ['Row 1','Stock 1'])disableDecoration(block(k)?.querySelector('.absolute'));
    put(v,229,'주요 경제지표 일정','공개 발행 기준');apply(v);showRows('Event ',0,4);
    const cal=block('Economic Calendar');if(window.QTYInsightEconomic)window.QTYInsightEconomic.panel(cal,day);else nodes[230].nodeValue='공개 일정 연결 불가';
-  }render()
+  }
+  addEventListener('hashchange',fromHash);fromHash()
  }
  function openText(post){const d=document.createElement('dialog'),title=document.createElement('h2'),body=document.createElement('p'),close=document.createElement('button');title.textContent=post.title;body.textContent=post.body;body.style.whiteSpace='pre-wrap';close.textContent='닫기';close.onclick=()=>d.close();d.style.cssText='margin:auto;padding:20px;max-width:min(92vw,740px);max-height:85vh;overflow:auto';d.append(title,body,close);document.body.append(d);d.onclose=()=>d.remove();d.showModal()}
  async function accounts(){
