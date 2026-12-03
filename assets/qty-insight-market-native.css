@@ -26,3 +26,23 @@
 .qty-native-history-link{font-size:12px;font-weight:650;color:#2563eb;text-decoration:none;white-space:normal}
 .qty-native-history-link:hover{text-decoration:underline}
 @media(max-width:720px){.qty-native-quote-group .qty-native-quote-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Rich detail, using only the published observation labels and metadata. */
+.qty-detail-current{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin:6px 0 4px}
+.qty-detail-current>strong{font-size:23px!important;font-variant-numeric:tabular-nums}
+.qty-detail-current>time{margin-left:auto;white-space:nowrap}
+.qty-detail-observation{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;background:var(--qtyi-subtle);border:1px solid var(--qtyi-border);border-radius:6px;padding:8px;margin:8px 0 12px;font-size:12px}
+.qty-detail-observation label{font-weight:600;white-space:nowrap}
+.qty-detail-day{font:inherit;max-width:100%;border:1px solid var(--qtyi-border);border-radius:4px;background:var(--qtyi-panel);color:inherit;padding:4px}
+.qty-detail-readout{flex:1 1 280px;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;font-variant-numeric:tabular-nums;min-width:0}
+.qty-detail-readout>span{font-weight:550;overflow-wrap:anywhere}
+.qty-detail-date-axis{height:19px;position:relative;font-size:11px;color:var(--qtyi-muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.qty-detail-date-axis>span{position:absolute;white-space:nowrap;top:0}
+.qty-detail-meta{display:grid;gap:4px;padding:7px 0;border-top:1px solid var(--qtyi-border);margin-top:6px;font-size:12px}
+.qty-detail-meta>p{margin:0;font-weight:600}
+.qty-detail-meta>small{font-size:11px!important;color:var(--qtyi-muted)!important;line-height:1.5}
+.qty-detail-daily{border-top:1px solid var(--qtyi-border);padding:8px 0;margin-top:6px;font-size:12px}
+.qty-native-market .qty-detail-table{table-layout:fixed;margin-top:6px}
+.qty-detail-table th:first-child{width:100px}
+.qty-native-market .qty-detail-table td,.qty-native-market .qty-detail-table td>div{font-variant-numeric:tabular-nums;white-space:normal;word-break:normal;overflow-wrap:anywhere}
+@media(max-width:400px){.qty-detail-current>time{margin-left:0}.qty-detail-readout{flex-basis:100%}.qty-detail-table th:first-child{width:84px}}

@@ -50,13 +50,64 @@
   button.setAttribute('aria-label',q.label+' '+q.asof+' 상세 차트');
   return button;
  }
+ // Expose the observations already published in SVG titles. No financial calculations.
+ function observationRows(svg){
+  const days=new Map();
+  const vb=svg.viewBox.baseVal;
+  for(const title of svg.querySelectorAll('title')){
+   const match=/^(\d{4}-\d{2}-\d{2})(?:\s|$)/.exec(title.textContent);
+   if(!match)continue;
+   const date=match[1],shape=title.parentElement,tag=shape.localName;
+   let center=null;
+   if(tag==='rect'&&shape.hasAttribute('x')&&shape.hasAttribute('width'))center=Number(shape.getAttribute('x'))+Number(shape.getAttribute('width'))/2;
+   else if(tag==='line'&&shape.hasAttribute('x1')&&shape.getAttribute('x1')===shape.getAttribute('x2'))center=Number(shape.getAttribute('x1'));
+   if(!days.has(date))days.set(date,{date,labels:[],shapes:[],position:null});
+   const row=days.get(date);
+   if(!row.labels.includes(title.textContent))row.labels.push(title.textContent);
+   row.shapes.push(shape);
+   if(row.position===null&&center!==null&&Number.isFinite(center)&&vb.width>0&&center>=vb.x&&center<=vb.x+vb.width)row.position=(center-vb.x)/vb.width*100;
+  }
+  return [...days.values()].sort((a,b)=>a.date.localeCompare(b.date));
+ }
+ function addObservationInfo(panel,svg,q){
+  const rows=observationRows(svg);if(!rows.length)return;
+  const control=E('div','qty-detail-observation'),label=E('label','','관측일'),select=E('select','qty-detail-day'),readout=E('div','qty-detail-readout');
+  label.htmlFor='qty-market-observation-day';select.id=label.htmlFor;
+  for(const row of rows){const option=E('option','',row.date);option.value=row.date;select.append(option)}
+  const hasAmount=rows.some(r=>r.labels.some(t=>t.includes(' 거래대금 ')));
+  function choose(row){
+   select.value=row.date;readout.replaceChildren(...row.labels.map(t=>E('span','',t)));
+   if(hasAmount&&!row.labels.some(t=>t.includes(' 거래대금 ')))readout.append(E('small','home-note','해당 날짜 거래대금은 발행 자료에 없음'));
+  }
+  select.onchange=()=>{const row=rows.find(r=>r.date===select.value);if(row)choose(row)};
+  for(const row of rows)for(const shape of row.shapes){shape.addEventListener('pointerenter',()=>choose(row));shape.addEventListener('click',()=>choose(row));}
+  control.append(label,select,readout);svg.before(control);choose(rows.find(r=>r.date===q.asof)||rows.at(-1));
+  // The date marks use the exact published glyph positions, not inferred trading dates.
+  const axis=E('div','qty-detail-date-axis');axis.setAttribute('aria-hidden','true');
+  for(const i of new Set([0,Math.floor((rows.length-1)/2),rows.length-1])){
+   const row=rows[i];if(row.position===null)continue;const tick=E('span','',row.date.slice(5));tick.style.left=row.position+'%';tick.style.transform=row.position<10?'none':row.position>90?'translateX(-100%)':'translateX(-50%)';axis.append(tick);
+  }
+  if(axis.children.length)svg.after(axis);
+  const raw=E('details','qty-detail-daily');raw.append(E('summary','','일별 관측값 보기 · '+rows.length+'개 날짜'));
+  const table=E('table','qty-detail-table'),thead=table.createTHead(),head=thead.insertRow();
+  for(const h of ['관측일','QTY 발행 관측값']){const th=E('th','',h);th.scope='col';head.append(th)}
+  const tbody=table.createTBody();for(const row of [...rows].reverse()){const tr=tbody.insertRow();tr.insertCell().textContent=row.date;const td=tr.insertCell();for(const t of row.labels)td.append(E('div','',t));}
+  raw.append(table);panel.append(raw);
+ }
  function quoteBody(body,q){
   const grid=q.body.length===1?q.body[0]:null;
   const [chart,aside]=grid?.children||[];
   if(grid?.tag!=='div'||grid.attrs.layout!=='grid'||grid.attrs.cols!=='2'||grid.children.length!==2||chart?.tag!=='div'||aside?.tag!=='div'||chart.children[0]?.tag!=='strong'||chart.children[1]?.tag!=='svg'||!chart.children.slice(2).every(n=>n?.tag==='small')||!aside.children.every(n=>['strong','p','small'].includes(n?.tag)))return append(body,q.body);
-  const detail=[...chart.children.slice(2),...aside.children].map(nodeText).join('\n');
   append(body,[{...chart,children:chart.children.slice(0,2)}]);
-  const panel=body.lastElementChild;panel.classList.add('qty-native-quote-chart');panel.title=detail;
+  const panel=body.lastElementChild;panel.classList.add('qty-native-quote-chart');
+  if(q.card[1]?.tag==='strong'&&q.card[2]?.tag==='span'){
+   const headline=E('div','qty-detail-current');append(headline,q.card.slice(1,3));if(q.asof)headline.append(E('time','home-note',q.asof));panel.children[0].after(headline);
+  }
+  const info=E('div','qty-detail-meta');
+  for(const item of aside.children){if(item.tag==='strong'&&(nodeText(item)==='시장 현황'||nodeText(item)===nodeText(q.card[1])))continue;append(info,[item]);}
+  for(const item of chart.children.slice(2))append(info,[item]);
+  panel.append(info);
+  const svg=panel.querySelector('svg');if(svg)addObservationInfo(panel,svg,q);
   return body;
  }
  // Static, reviewed destinations. Never accept URLs from publication data.
