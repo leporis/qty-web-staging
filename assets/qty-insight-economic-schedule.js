@@ -21,8 +21,16 @@ function project(p,start,end){
   const url=typeof e.source_url==='string'&&/^https:\/\//.test(e.source_url)?e.source_url:null;
   rows.push({id:e.event_id,title:e.title,source:e.source_id,region:sources[e.source_id][1],type:e.event_type,date,range,status:typeof e.status==='string'&&e.status?e.status:'미확인',url,rawStart:e.start_at});
  }
- rows.sort((a,b)=>a.date.day.localeCompare(b.date.day)||(a.date.sort??Infinity)-(b.date.sort??Infinity)||a.id.localeCompare(b.id));
+ rows.sort(compareDates);
  return {rows,excluded,unverified,received:p.items.length,publishId:p.canonical.publish_id,manifest:p.canonical.manifest_sha256,freshness:typeof p.canonical.freshness==='string'?p.canonical.freshness:'UNVERIFIED',asOf:typeof p.canonical.as_of==='string'?p.canonical.as_of:null};
+}
+function compareDates(a,b){return a.date.day.localeCompare(b.date.day)||(a.date.sort??Infinity)-(b.date.sort??Infinity)||a.id.localeCompare(b.id);}
+function referenceRows(events){
+ return events.filter(r=>Object.hasOwn(sources,r.source_id)&&sources[r.source_id][0]===r.event_type).map(r=>{
+  const date=dateInfo({start_at:r.time_precision==='EXACT_KST'?r.kst_datetime:r.date_start});
+  return {id:'C01:'+r.id,title:r.title,region:sources[r.source_id][1],date,
+          range:{start:r.date_start,end:r.date_end},status:'공식기관 참고 일정',url:r.source_url};
+ });
 }
 const active=new WeakMap();
 function panel(host,day){
@@ -35,9 +43,20 @@ function panel(host,day){
  const status=el('p','공개 승인 일정 확인 중','qtyi-economic-note');status.setAttribute('role','status');ui.append(status);
  const list=el('div',undefined,'qtyi-economic-list');ui.append(list);
  const note=el('p','경제지표·중앙은행 정책만 표시합니다. 과거 당시 관측 일정의 재현은 아니며, 조회 시작일 전부터 이어진 일정은 발행 자료에 포함된 경우만 표시합니다.','qtyi-economic-note');ui.append(note);
- (async()=>{try{const p=await window.QTYInsightCalendarSource.readCalendar(day,end);if(active.get(host)!==n)return;const m=project(p,day,end);ui.dataset.state='READY';ui.dataset.publishId=m.publishId;status.textContent='공개 정본 경제·정책 일정 '+m.rows.length+'건';
- if(!m.rows.length)list.append(el('p','공개된 조회 범위에서 표시할 경제·정책 일정이 없습니다. 실제 전체 일정이 없다는 뜻은 아닙니다.','qtyi-economic-note'));
- for(const row of m.rows){const x=el('article',undefined,'qtyi-economic-row');x.dataset.eventId=row.id;x.append(el('div',(row.range.start===row.range.end?row.range.start:row.range.start+' ~ '+row.range.end)+' · '+(row.date.clock?row.date.clock+' KST':row.date.precision),'qtyi-economic-note'),el('strong',row.title),el('div',row.region+' · '+row.status,'qtyi-economic-note'));if(row.url){const l=el('a','원천 보기');l.href=row.url;l.target='_blank';l.rel='noopener noreferrer';x.append(l);}list.append(x);}
+ (async()=>{try{
+ const result=await window.QTYInsightCalendarSource.readScheduleWindow(day,end);
+ if(active.get(host)!==n)return;
+ const m=project(result.calendar,day,end),references=referenceRows(result.events);
+ const official=m.rows.map(row=>{
+  const evidence=result.matched.get(row.id);
+  return {...row,title:evidence?.title||row.title,status:'QTY 수록 일정'+(evidence?' · 공식기관 교차확인':'')+' · '+row.status};
+ });
+ const rows=official.concat(references).sort(compareDates);
+ ui.dataset.state='READY';ui.dataset.publishId=m.publishId;
+ status.textContent='QTY 수록 일정 '+m.rows.length+'건'+(references.length?' · 공식기관 참고 '+references.length+'건':'')+
+                    (result.referenceError?' · 공식기관 참고 일정 확인 불가':'');
+ if(!rows.length)list.append(el('p','공개된 조회 범위에서 표시할 경제·정책 일정이 없습니다. 실제 전체 일정이 없다는 뜻은 아닙니다.','qtyi-economic-note'));
+ for(const row of rows){const x=el('article',undefined,'qtyi-economic-row');x.dataset.eventId=row.id;x.append(el('div',(row.range.start===row.range.end?row.range.start:row.range.start+' ~ '+row.range.end)+' · '+(row.date.clock?row.date.clock+' KST':row.date.precision),'qtyi-economic-note'),el('strong',row.title),el('div',row.region+' · '+row.status,'qtyi-economic-note'));if(row.url){const l=el('a','원천 보기');l.href=row.url;l.target='_blank';l.rel='noopener noreferrer';x.append(l);}list.append(x);}
  ui.append(el('p','정본 최신성 '+m.freshness+' · 기준 '+(m.asOf||'미확인')+' · 발행 ID '+m.publishId,'qtyi-economic-note'));
  }catch(e){if(active.get(host)!==n)return;ui.dataset.state='UNAVAILABLE';delete ui.dataset.publishId;status.textContent=String(e.message||e)+' · 브리핑 문장으로 대체하지 않습니다.';list.replaceChildren();}})();
 }

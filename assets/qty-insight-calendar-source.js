@@ -37,5 +37,58 @@ let inFlight=null;
 async function load(){if(inFlight)return inFlight;const url=new URL(FILE,document.baseURI);inFlight=(async()=>{const r=await fetch(url.href,{method:'GET',credentials:'same-origin',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error(r.status===404?'공개 승인 일정 미연결':'공개 일정 조회 실패');return validateEnvelope(await r.json());})();try{return await inFlight;}finally{inFlight=null;}}
 const keys=Object.freeze({c01:'c01',c02c03:'c02c03',c07:'c07',c04c05:'c04c05',shock_history:'shock_history',shock_context:'shock_context',corporate:'corporate'});
 async function readReference(key,query){if(!Object.hasOwn(keys,key))throw Error('미승인 참고자료 연결 금지');const e=await load(),r=e.references?.[key];if(!r||r.publication_approved!==true)throw Error('공개 승인 참고자료 미제공');if(key==='corporate'){const page=r.pages?.[query];if(!page||page.publication_approved!==true||!page.payload)throw Error('선택 기간의 공개 승인 참고자료 미제공');return page.payload;}if(!r.payload)throw Error('공개 승인 참고자료 미제공');return r.payload;}
-window.QTYInsightCalendarSource=Object.freeze({validDay,eventDay,eventRange,overlaps,project,readCalendar:async(start,end)=>project(await load(),start,end),readReference});
+function officialScheduleEvents(p){
+ if(!p||p.schema!=='QTY_C01_OFFICIAL_SCHEDULE_REFERENCE_V1'||p.canonical_authority!==false||
+    p.auto_update!==false||!validDay(p.verified_as_of_kst_date)||!Array.isArray(p.events))
+  throw Error('공식기관 참고 일정 형식 미확인');
+ // Archived C01 publications carry five source records and have no count field.
+ const count=Object.hasOwn(p,'event_count')?p.event_count:5;
+ if(!Number.isSafeInteger(count)||count!==p.events.length)throw Error('공식기관 참고 일정 건수 불일치');
+ const ids=new Set();
+ for(const r of p.events){
+  if(!r||typeof r.id!=='string'||!r.id||ids.has(r.id)||typeof r.title!=='string'||!r.title.trim()||
+     !validDay(r.date_start)||!validDay(r.date_end)||r.date_end<r.date_start||
+     r.source_tier!=='OFFICIAL_PRIMARY'||r.event_status!=='PENDING'||
+     typeof r.source_url!=='string'||!/^https:\/\//.test(r.source_url)||
+     !['EXACT_KST','SOURCE_LOCAL_DATE_ONLY'].includes(r.time_precision))
+   throw Error('공식기관 참고 일정 항목 미확인');
+  if(r.time_precision==='EXACT_KST'&&
+     (typeof r.kst_datetime!=='string'||!/^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d:00\+09:00$/.test(r.kst_datetime)||
+     r.date_start!==r.kst_datetime.slice(0,10)))throw Error('공식기관 일정 시각 미확인');
+  ids.add(r.id);
+ }
+ return p.events;
+}
+function scheduleReferences(envelope){
+ const ref=envelope.references?.c01;
+ const matched=new Map(), events=[];
+ if(ref?.publication_approved!==true)return {matched,events};
+ const byId=new Map(envelope.payload.items.map(event=>[event.event_id,event]));
+ for(const item of officialScheduleEvents(ref.payload)){
+  if(!Object.hasOwn(item,'canonical_event_id')){events.push(item);continue;}
+  const id=item.canonical_event_id,event=byId.get(id);
+  if(!event||matched.has(id)||event.source_id!==item.source_id||event.source_url!==item.source_url||
+     event.event_type!==item.event_type||event.market!==item.market||event.all_day!==false||
+     item.time_precision!=='EXACT_KST'||Date.parse(event.start_at)!==Date.parse(item.kst_datetime))
+   throw Error('QTY 일정과 공식기관 근거 불일치');
+  matched.set(id,item);
+ }
+ return {matched,events};
+}
+async function readOfficialReferences(start,end){
+ const envelope=await load();
+ if(envelope.references?.c01?.publication_approved!==true)throw Error('공개 승인 참고자료 미제공');
+ const refs=scheduleReferences(envelope);
+ return {events:refs.events.filter(r=>overlaps({start:r.date_start,end:r.date_end},start,end)),
+         verifiedOn:envelope.references.c01.payload.verified_as_of_kst_date};
+}
+async function readScheduleWindow(start,end){
+ const envelope=await load(),calendar=project(envelope,start,end);
+ try{
+  const refs=scheduleReferences(envelope);
+  const events=refs.events.filter(r=>overlaps({start:r.date_start,end:r.date_end},start,end));
+  return {calendar,events,matched:refs.matched,verifiedOn:envelope.references?.c01?.payload?.verified_as_of_kst_date};
+ }catch(error){return {calendar,events:[],matched:new Map(),referenceError:error.message};}
+}
+window.QTYInsightCalendarSource=Object.freeze({validDay,eventDay,eventRange,overlaps,project,scheduleReferences,readScheduleWindow,readOfficialReferences,readCalendar:async(start,end)=>project(await load(),start,end),readReference});
 })();

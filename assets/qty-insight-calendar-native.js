@@ -111,6 +111,7 @@
   function openShockDetails(e){
     const raw=e._shock;detail.replaceChildren();detail.append(el('h3','',e.title));
     const rows=[['분류','C06 · 과거 시장 급변동'],['발동일',raw.event_date],['발동시각 (한국)',raw.activation_time_kst||'정확한 시각 미확인'],['시장',raw.market],['조치',raw.event_type==='SIDECAR'?'사이드카 · 프로그램매매 호가 효력 일시 정지':'서킷브레이커 · 시장 매매거래 중단'],['증거 등급',raw.primary_source_status==='KRX_KIND_PRIMARY'?'KRX KIND 공식 원문':'당시 언론 보도 · KRX 원문 미연결'],['자료 범위','확인된 과거 사례 · 전체 발동 모집단 아님'],['과거 맥락 검증',shockContextStatus]];
+    if(e._officialEvidence)rows.unshift(['공식기관 교차확인',e._officialEvidence.title],['QTY 원문 제목',e._sourceTitle]);
     for(const [k,v] of rows){const p=el('p','qcal-native-detail-row');p.append(el('strong','',k+' · '),document.createTextNode(text(v)));detail.append(p);}
     if(raw.notes)detail.append(el('p','qcal-shock-proof',raw.notes));
     const box=el('div','qcal-shock-context');showShockContext(box,raw,'market_temperature','🌡️ 시장 온도');showShockContext(box,raw,'macro_weather','🌤️ 매크로 날씨');detail.append(box);
@@ -123,7 +124,7 @@
     shockContextStatus=text(contextStatus||'검증 결과 없음');shockStatus=text(status||'미확인');
     updateSelectors();render();
   }
-  function mapOfficial(e){const k=e.event_type==='MARKET_HOLIDAY'?'C10':(e.event_type==='EARNINGS'?'C02':'C01');return {...e,calendar_type:k,_authority:'CALENDAR_OBSERVATION_STREAM_V3',_record_status:'OFFICIAL_CANONICAL',_calendarRange:S.eventRange(e)};}
+  function mapOfficial(e,evidence){const k=e.event_type==='MARKET_HOLIDAY'?'C10':(e.event_type==='EARNINGS'?'C02':'C01');return {...e,title:evidence?.title||e.title,_sourceTitle:e.title,_officialEvidence:evidence,calendar_type:k,_authority:'CALENDAR_OBSERVATION_STREAM_V3',_record_status:'OFFICIAL_CANONICAL',_calendarRange:S.eventRange(e)};}
   /* C07: published public-source reference snapshot; never Calendar V3 canonical authority. */
   function mapIpo(r){
     if(!r||typeof r!=='object'||typeof r.id!=='string'||
@@ -171,15 +172,12 @@
     }
     return out;
   }
-  async function loadC01Reference(id){
+  async function loadC01Reference(id,start,end){
     try{
       const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);let p;
-      try{p=await S.readReference('c01');}finally{clearTimeout(timer);}
+      try{p=await S.readOfficialReferences(start,end);}finally{clearTimeout(timer);}
       if(id!==requestId)return;
-      if(!p||p.schema!=='QTY_C01_OFFICIAL_SCHEDULE_REFERENCE_V1'||p.canonical_authority!==false||
-         p.auto_update!==false||!Array.isArray(p.events)||p.events.length!==5||
-         typeof p.verified_as_of_kst_date!=='string')throw Error('INVALID_C01_REFERENCE_CONTRACT');
-      c01AsOf=p.verified_as_of_kst_date;
+      c01AsOf=p.verifiedOn;
       const mapped=p.events.map(mapC01Record);
       if(mapped.some(x=>!Array.isArray(x)||!x.length))throw Error('INVALID_C01_REFERENCE_EVENT');
       c01SourceCount=p.events.length;c01Items=mapped.flat();c01ProjectionCount=c01Items.length;
@@ -257,6 +255,7 @@
     if(e.calendar_type==='C06'&&e._shock){openShockDetails(e);return;}
     detail.replaceChildren();detail.append(el('h3','',e.title||e.name||'제목 미확인'));
     const rows=[['유형',typeName(e.calendar_type)],['권한',e._record_status==='C02_C03_SOURCE_REFERENCE_NOT_CANONICAL'?'공식 결과·공시 근거 확인 · 참고 표시 · QTY 정본 미발행':e._record_status==='C01_OFFICIAL_SCHEDULE_REFERENCE_NOT_CANONICAL'?'공식 발표기관 일정 · QTY 정본 미발행 · 실제 개최/발표 여부 미확인':e.calendar_type==='C07'?(e._record_status==='C07_MEDIA_ESTIMATE_NOT_CONFIRMED'?'언론 예상 · 확정 아님 · 정본 미발행':e._record_status==='C07_OFFICIAL_SCHEDULED_NOT_ACTUAL'?'거래소 공식 발표 예정일 · 실제 거래 개시 미확인 · QTY 정본 미발행':'공식 원천 근거 확인 · 참고 자료 · QTY 정본 미발행'):(e._record_status==='C04_KRX_DOCUMENT_DATE_REFERENCE_ONLY'?'KRX 원문에 적힌 공식 사건일 · 참고 표시 · 전체 사건 미포함 · Calendar V3 미발행':e._record_status==='C05_RESEARCH_OBSERVATION_NOT_THEME_EVENT'?'연구 기록의 관측·표기일 · 테마 최초 발생/약화/소멸 확정 아님 · 정본 미발행':e._record_status==='REFERENCE_ONLY_NOT_CANONICAL_EVENT'?'참고 일정 · 공식 확정 아님':'발행된 공식 일정 정본')],['날짜',itemDay(e)||'확인 불가'],['대상 종목',e.identifier||'미기재'],['원천',e.source_id||'미확인'],['세부 유형',e.event_type||'미확인'],['상태',e.status||'미확인'],['일정 기준시각',e.start_at||'확인 불가'],['현지 시간대',e.timezone||'미제공 · 날짜 또는 표기 시각만 사용'],['원천 공표시각',e.source_published_at||'미확인'],['최초 관측시각',e.observed_at||'미확인'],['발행 확인시각',e._published_at||'해당 이벤트에서 미제공'],['참고 설명',e.note||e.description||'제공되지 않음'],['C01 근거 확인 기준일',e.calendar_type==='C01'&&e._authority==='C01_OFFICIAL_SOURCE_SCHEDULE_REFERENCE_V1'?(e._verified_date||'미확인'):'해당 없음'],['원천 현지시각',e._source_local_datetime||'시간 미제공'],['한국시간 정확한 발표시각',e._kst_datetime||'시간 미제공 · 추정 금지'],['원천 행사 날짜 범위',e._full_range||(e._record_status==='OFFICIAL_CANONICAL'&&e._calendarRange.end!==e._calendarRange.start?e._calendarRange.start+' ~ '+e._calendarRange.end:'미제공')],['C07 원천 확인 기준일',e.calendar_type==='C07'?(e._verified_date||'미확인'):'해당 없음'],['날짜 해석',e._date_semantics||(e.calendar_type==='C07'?(e._date_semantics||'확인 불가'):'해당 원천 계약 적용')],['연구 기록 ID',e._research_id||'해당 없음'],['원문 확인 필드',e._verified_label||'해당 없음']];
+    if(e._officialEvidence)rows.unshift(['공식기관 교차확인',e._officialEvidence.title],['QTY 원문 제목',e._sourceTitle]);
     for(const [k,v] of rows){const p=el('p','qcal-native-detail-row');p.append(el('strong','',k+' · '),document.createTextNode(text(v)));detail.append(p);}
     if(typeof e.source_url==='string'&&/^https:\/\//.test(e.source_url)){const a=el('a','','원천 열기 ↗');a.href=e.source_url;a.target='_blank';a.rel='noopener noreferrer';detail.append(a);}
     detail.hidden=false;
@@ -309,11 +308,11 @@
       list.append(d);
     }
     if(!selected.length)list.append(el('p','qcal-native-muted',waiting?'조회 중입니다.':'현재 필터와 조회된 페이지에서 표시할 일정이 없습니다. 실제 일정이 없었다는 의미는 아닙니다.'));
-    for(const e of selected.slice(0,listingLimit)){const b=el('button','qcal-native-event');b.type='button';b.append(el('strong','',e.title||e.name||'일정 미확인'));b.append(el('small','',typeName(e.calendar_type)+' · '+text(e.status)+' · '+(e._record_status==='C02_C03_SOURCE_REFERENCE_NOT_CANONICAL'?'공식 실적·공시 근거 참고 · 정본 아님':e._record_status==='C01_OFFICIAL_SCHEDULE_REFERENCE_NOT_CANONICAL'?'공식 기관 공지 예정 · 정본 아님':e.calendar_type==='C07'?(e._record_status==='C07_MEDIA_ESTIMATE_NOT_CONFIRMED'?'언론 예상 · 미확정':e._record_status==='C07_OFFICIAL_SCHEDULED_NOT_ACTUAL'?'거래소 공지 상장 예정 · 실제 거래 미확인':'공식 원천 근거 · 정본 아님'):(e._record_status==='C06_VERIFIED_PAST_REFERENCE_NOT_CANONICAL'?'과거 확인 발동 · '+(e._authority==='KRX_KIND_PRIMARY'?'공식 원문':'언론 근거')+' · 전체 이력 아님':e._record_status==='REFERENCE_ONLY_NOT_CANONICAL_EVENT'?'참고 · 정본 아님':text(e.source_id)))));b.addEventListener('click',()=>openDetails(e));list.append(b);}
+    for(const e of selected.slice(0,listingLimit)){const b=el('button','qcal-native-event');b.type='button';b.append(el('strong','',e.title||e.name||'일정 미확인'));b.append(el('small','',typeName(e.calendar_type)+' · '+text(e.status)+' · '+(e._record_status==='C02_C03_SOURCE_REFERENCE_NOT_CANONICAL'?'공식 실적·공시 근거 참고 · 정본 아님':e._record_status==='C01_OFFICIAL_SCHEDULE_REFERENCE_NOT_CANONICAL'?'공식기관 참고 일정':e.calendar_type==='C07'?(e._record_status==='C07_MEDIA_ESTIMATE_NOT_CONFIRMED'?'언론 예상 · 미확정':e._record_status==='C07_OFFICIAL_SCHEDULED_NOT_ACTUAL'?'거래소 공지 상장 예정 · 실제 거래 미확인':'공식 원천 근거 · 정본 아님'):(e._record_status==='C06_VERIFIED_PAST_REFERENCE_NOT_CANONICAL'?'과거 확인 발동 · '+(e._authority==='KRX_KIND_PRIMARY'?'공식 원문':'언론 근거')+' · 전체 이력 아님':e._record_status==='REFERENCE_ONLY_NOT_CANONICAL_EVENT'?'참고 · 정본 아님':e._officialEvidence?'QTY 수록 · 공식기관 교차확인':text(e.source_id)))));b.addEventListener('click',()=>openDetails(e));list.append(b);}
     if(viewMode==='list'&&selected.length>listingLimit){const b=el('button','qcal-uc-action','목록 '+Math.min(listingLimit,selected.length)+' / '+selected.length+'건 · 더 보기');b.type='button';b.addEventListener('click',()=>{listingLimit+=150;render();});list.append(b);}
     meta.textContent='공식 정본 ID: '+(published||'미확인')+' · 정본 최신성: '+(freshness||'UNVERIFIED')+' · 조회: '+(asOf||'미확인')+' / 참고 발행 ID: '+(refPublished||'미확인');
     const partial=refPartial?' · 일부만 조회됨':(refOffset>=refTotal?' · 참조 페이지 조회 완료':'');
-    uc.sourceStatus.textContent='공식 '+officialItems.length+'건'+(officialError?' · 공식 조회 실패: '+officialError:'')+' · 조회 시작일 전부터 이어진 일정은 발행 자료에 포함된 경우만 표시합니다. | 기업 참고 '+referenceItems.length+'/'+refTotal+'건'+partial+(refError?' · 참조 조회 제한: '+refError:'')+' | C01 공식 근거 '+c01SourceCount+'건 / 날짜표시 '+c01ProjectionCount+'건 · '+(c01Ready?'원천확인 '+c01AsOf:('조회 실패: '+(c01Error||'대기')))+' · QTY 정본 미발행 | C02·C03 기존 참고 항목 '+threeItems.length+'건 · '+(threeReady?'원천 확인 '+threeAsOf:('조회 실패: '+(threeError||'대기')))+' · QTY 정본 미발행 | C07 IPO 참고 '+ipoItems.length+'건 · '+(ipoReady?'원천확인 '+ipoAsOf:('조회 실패: '+(ipoError||'대기')))+' · QTY 정본 미발행 | C06 과거 급변동 '+shockItems.length+'건 ('+shockStatus+') · 전체 기록 아님 | C04 공식 공시 참고 '+c04Refs.length+'건 (일부, 전수 아님) · C05 테마 연구 관측 '+c05Refs.length+'건 (발생 미확정)'+(overlayErr?' · 참고 자료 오류: '+overlayErr:'')+' · Calendar V3 미발행';
+    uc.sourceStatus.textContent='QTY 수록 일정 '+officialItems.length+'건'+(officialError?' · 공식 조회 실패: '+officialError:'')+' · 조회 시작일 전부터 이어진 일정은 발행 자료에 포함된 경우만 표시합니다. | 기업 참고 '+referenceItems.length+'/'+refTotal+'건'+partial+(refError?' · 참조 조회 제한: '+refError:'')+' | 공식기관 참고 일정 '+c01SourceCount+'건 / 날짜표시 '+c01ProjectionCount+'건 · '+(c01Ready?'원천확인 '+c01AsOf:('조회 실패: '+(c01Error||'대기')))+' · QTY 정본 미발행 | C02·C03 기존 참고 항목 '+threeItems.length+'건 · '+(threeReady?'원천 확인 '+threeAsOf:('조회 실패: '+(threeError||'대기')))+' · QTY 정본 미발행 | C07 IPO 참고 '+ipoItems.length+'건 · '+(ipoReady?'원천확인 '+ipoAsOf:('조회 실패: '+(ipoError||'대기')))+' · QTY 정본 미발행 | C06 과거 급변동 '+shockItems.length+'건 ('+shockStatus+') · 전체 기록 아님 | C04 공식 공시 참고 '+c04Refs.length+'건 (일부, 전수 아님) · C05 테마 연구 관측 '+c05Refs.length+'건 (발생 미확정)'+(overlayErr?' · 참고 자료 오류: '+overlayErr:'')+' · Calendar V3 미발행';
     uc.more.hidden=refLoading||refOffset>=refTotal||!!refError;uc.more.disabled=refLoading;
   }
   async function loadReferencePages(pages,id){
@@ -371,12 +370,12 @@
     const qs=new URLSearchParams({start,end,as_of:new Date().toISOString().replace(/\.\d{3}Z$/,'Z')});
     const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);
     const official=(async()=>{
-      try{const p=await S.readCalendar(start,end);if(!p||!Array.isArray(p.items)||!p.canonical||typeof p.canonical.publish_id!=='string')throw Error('INVALID_CANONICAL_CONTRACT');if(id!==requestId)return;officialItems=p.items.filter(e=>e&&typeof e==='object').map(mapOfficial);published=p.canonical.publish_id;freshness=text(p.canonical.freshness||'UNVERIFIED');asOf=text(p.canonical.as_of||'');}
+      try{const schedule=await S.readScheduleWindow(start,end),p=schedule.calendar;if(!p||!Array.isArray(p.items)||!p.canonical||typeof p.canonical.publish_id!=='string')throw Error('INVALID_CANONICAL_CONTRACT');if(id!==requestId)return;officialItems=p.items.filter(e=>e&&typeof e==='object').map(e=>mapOfficial(e,schedule.matched.get(e.event_id)));published=p.canonical.publish_id;freshness=text(p.canonical.freshness||'UNVERIFIED');asOf=text(p.canonical.as_of||'');}
       catch(err){if(id===requestId){officialError=text(err.message||err);officialItems=[];}}
       finally{clearTimeout(timer);if(id===requestId)render();}
     })();
-    await Promise.all([official,loadReferencePages(initialPages,id),loadIpoReference(id),loadC01Reference(id),loadThreeReference(id),loadCalendarResearchOverlay(id)]);
-    if(id===requestId){waiting=false;const limited=!!(refError||refPartial||ipoError||c01Error||threeError||overlayErr||shockStatus!=='READY');state.textContent=(officialError?'공식 일정 조회 불가 · '+officialError:'공개 공식 일정 '+officialItems.length+'건')+(limited?' · 일부 참고 자료 미연결 또는 조회 제한':'')+' · 자세한 근거는 원천별 조회 상태에서 확인';render();}
+    await Promise.all([official,loadReferencePages(initialPages,id),loadIpoReference(id),loadC01Reference(id,start,end),loadThreeReference(id),loadCalendarResearchOverlay(id)]);
+    if(id===requestId){waiting=false;const limited=!!(refError||refPartial||ipoError||c01Error||threeError||overlayErr||shockStatus!=='READY');state.textContent=(officialError?'공식 일정 조회 불가 · '+officialError:'QTY 수록 일정 '+officialItems.length+'건'+(c01SourceCount?' · 공식기관 참고 '+c01SourceCount+'건':''))+(limited?' · 일부 참고 자료 미연결 또는 조회 제한':'')+' · 자세한 근거는 원천별 조회 상태에서 확인';render();}
   }
   function changeMonth(delta){month+=delta;if(month<1){year--;month=12;}if(month>12){year++;month=1;}selectedDay=ymd(year,month,1);fetchMonth();}
   host.querySelector('[data-qcal-prev]').addEventListener('click',()=>changeMonth(-1));

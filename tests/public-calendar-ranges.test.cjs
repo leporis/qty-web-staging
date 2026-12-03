@@ -80,3 +80,47 @@ test('a valid source-day edge cannot invalidate other covered events after KST c
   assertSelection(feed, '2030-01-31', '2030-01-31', ['local']);
   assert.throws(() => source.project(feed, '2030-02-01', '2030-02-01'));
 });
+
+function officialReference(id, match) {
+  return { id, title: 'Test release', source_id: 'BLS_RELEASES', market: 'US',
+    event_type: 'ECONOMIC_INDICATOR', source_tier: 'OFFICIAL_PRIMARY', event_status: 'PENDING',
+    date_start: '2030-01-04', date_end: '2030-01-04', time_precision: 'EXACT_KST',
+    source_url: 'https://example.test/release', kst_datetime: '2030-01-04T22:30:00+09:00',
+    ...(match ? { canonical_event_id: match } : {}) };
+}
+
+function referencePayload(events) {
+  return { publication_approved: true, payload: { canonical_authority: false, auto_update: false,
+    schema: 'QTY_C01_OFFICIAL_SCHEDULE_REFERENCE_V1', verified_as_of_kst_date: '2030-01-01',
+    event_count: events.length, events } };
+}
+
+test('counts a public reference once when its matching QTY source becomes available', () => {
+  const current = envelope([event('qty-release', '2030-01-04T13:30:00Z', null, {
+    all_day: false, market: 'US', event_type: 'ECONOMIC_INDICATOR', source_id: 'BLS_RELEASES',
+    source_url: 'https://example.test/release' })]);
+  current.references = { c01: referencePayload([officialReference('ref-a', 'qty-release'), officialReference('ref-b')]) };
+  const { matched, events } = source.scheduleReferences(current);
+  assert.equal(matched.get('qty-release').id, 'ref-a');
+  assert.deepEqual(Array.from(events, r => r.id), ['ref-b']);
+  const references = current.references.c01;
+  references.payload.events[0].kst_datetime = '2030-01-04T21:30:00+09:00';
+  assert.throws(() => source.scheduleReferences(current));
+  references.publication_approved = false;
+  assert.equal(source.scheduleReferences(current).matched.size, 0);
+  assert.equal(source.scheduleReferences(current).events.length, 0);
+});
+
+test('rejects contradictory reference counts, repeated evidence IDs and invalid times', () => {
+  const current = envelope([]);
+  const original = officialReference('one');
+  for (const payload of [
+    { ...referencePayload([original]).payload, event_count: 2 },
+    referencePayload([original, original]).payload,
+    referencePayload([{ ...original, kst_datetime: '2030-01-04T27:80:00+09:00' }]).payload,
+    referencePayload([{ ...original, source_tier: 'UNVERIFIED' }]).payload
+  ]) {
+    current.references = { c01: { publication_approved: true, payload } };
+    assert.throws(() => source.scheduleReferences(current));
+  }
+});
