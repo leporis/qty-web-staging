@@ -292,7 +292,89 @@ function extra(kind,box,p,id,mode){const a=p?.data&&typeof p.data==='object'?p.d
  if(kind==='broker'){box.append(note('공시와 구분되는 증권사 참고정보 · 최근 리포트 '+str(a?.latest_report_date)));if((p.status||a?.status)==='VALUE'&&Array.isArray(a?.items)){for(const it of a.items){const row=E('div',null,'domain-report');row.append(E('strong',str(it.title)),note([it.report_date,it.broker,it.target_price_hint!=null?'목표가 표기 '+txt(it.target_price_hint):'',it.opinion_hint].filter(Boolean).join(' · ')));const l=safeLink(it.pdf_url||it.read_url,'원문 보기');if(l)row.append(l);box.append(row);}if(!a.items.length)box.append(note('조회 범위에 보고서 없음'));}else box.append(note('리포트 자료 미확인'));return;}
  if(kind==='valuechain'){box.append(note('검증된 산업 구조 참고 · 수혜나 수익 예측이 아닙니다.'));const rels=Array.isArray(a.relations)?a.relations:(Array.isArray(a.context?.relations)?a.context.relations:[]);if(p.status==='READY'&&p.role==='SUPPORT_REFERENCE'){const labels=rels.map(rel=>qtyUxRelationText(rel,a)).filter(Boolean);box.append(note('원천 관계 '+rels.length+'건 · 명칭 확인 '+labels.length+'건'));if(labels.length)box.append(table(['관계'],labels.map(t=>[t])));else box.append(note('표시할 수 있는 검증 관계 없음'));}else box.append(note('산업 구조 참고 자료 미확인'));}
 }
-async function stock(e,requested){const lookup=section('종목 선택'),contents=E('div',null,'domain-grid'),input=E('input');input.type='search';input.setAttribute('aria-label','종목명 또는 코드');input.placeholder='종목명 또는 정확한 종목코드';const results=E('div',null,'domain-search-results');lookup.append(input,results,note('종목명은 검색용이며 내부 연결은 exact string 종목코드만 사용합니다.'));host.append(lookup,contents);try{const u=await loadUniverse();if(e!==epoch)return;universe=u;lookup.dataset.state='READY';status.textContent='종목 목록 연결 · QTY';function choose(id){if(!R.id(id)||!u.has(id))return;input.value=u.get(id).name+' ('+id+')';results.replaceChildren();const target='#stock?identifier='+encodeURIComponent(id);if(location.hash!==target){const u=new URL(location.href);u.hash=target;history.replaceState(null,'',u.href);}const seq=++stockEpoch;contents.replaceChildren();const core=E('div',null,'domain-grid');core.id='stock-core';contents.append(E('h2',u.get(id).name+' · '+id),core);core.append(note('QTY 자료 조회 중'));const current=()=>e===epoch&&seq===stockEpoch;R.read('stock',id).then(o=>{if(current())stockCore(core,o,id)}).catch(err=>{if(current())fail(core,R.message(err))});for(const k of ['technical','valuation','broker','valuechain']){const card=section(({technical:'기술적 판단 근거',valuation:'가치·재무',broker:'증권사 보고서',valuechain:'밸류체인'})[k]);const body=E('div');card.append(body);contents.append(card);R.read(k,id).then(o=>{if(current()){if(o.mode==='public'&&Object.hasOwn(o.payload,'portfolio_account'))throw Error('BAD_PUBLICATION');extra(k,card,o.payload,id,o.mode)}}).catch(err=>{if(current())fail(body,R.message(err))});}}function search(){const q=input.value.trim().toUpperCase();results.replaceChildren();if(!q)return;for(const [id,v] of [...u].filter(([id,v])=>id.toUpperCase().includes(q)||v.name.toUpperCase().includes(q)).slice(0,40)){const b=E('button',v.name+' · '+id);b.type='button';b.onclick=()=>choose(id);results.append(b)}if(!results.children.length)results.append(note('일치하는 종목 없음'));}input.oninput=search;if(R.id(requested)&&u.has(requested))choose(requested);else contents.append(note('종목을 선택하세요.'));}catch(err){if(e===epoch){fail(results,R.message(err));input.disabled=true;status.textContent='종목 자료 미연결';}}}
+function stockCandidateLookup(){
+  let lookup;
+  return function getCandidates(){
+    if(!lookup){
+      lookup=R.read('discovery').then(({payload})=>{
+        const rows=validateReview(payload);
+        if(day(payload.source_as_of)==='미확인')throw Error('BAD_PAYLOAD');
+        return {asOf:payload.source_as_of,byCode:new Map(rows.map(row=>[row.identifier,row]))};
+      }).catch(error=>{lookup=null;throw error;});
+    }
+    return lookup;
+  };
+}
+async function showStockCandidate(card,id,getCandidates,current){
+  const body=E('div');
+  card.append(body);
+  try{
+    const {asOf,byCode}=await getCandidates();
+    if(!current())return;
+    const row=byCode.get(id);
+    if(!row){
+      body.append(note(asOf+' 기준 후보 목록에 없는 종목입니다.'));
+      return;
+    }
+    if(!row.basis||row.basis.as_of!==asOf)throw Error('BAD_PAYLOAD');
+    body.append(E('strong',row.eligibility),note('후보 기준일 '+asOf),candidateBasis(row));
+  }catch(error){
+    if(current())fail(body,R.message(error));
+  }
+}
+async function stock(e,requested){
+  const lookup=section('종목 선택'),contents=E('div',null,'domain-grid'),input=E('input');
+  input.type='search';input.setAttribute('aria-label','종목명 또는 코드');
+  input.placeholder='종목명 또는 정확한 종목코드';
+  const results=E('div',null,'domain-search-results');
+  lookup.append(input,results,note('종목명은 검색용이며 내부 연결은 exact string 종목코드만 사용합니다.'));
+  host.append(lookup,contents);
+  try{
+    const u=await loadUniverse();
+    if(e!==epoch)return;
+    universe=u;lookup.dataset.state='READY';status.textContent='종목 목록 연결 · QTY';
+    const getCandidates=stockCandidateLookup();
+    const titles={technical:'기술적 판단 근거',valuation:'가치·재무',broker:'증권사 보고서',valuechain:'밸류체인'};
+    function choose(id){
+      if(!R.id(id)||!u.has(id))return;
+      input.value=u.get(id).name+' ('+id+')';results.replaceChildren();
+      const target='#stock?identifier='+encodeURIComponent(id);
+      if(location.hash!==target){
+        const url=new URL(location.href);url.hash=target;history.replaceState(null,'',url.href);
+      }
+      const seq=++stockEpoch,current=()=>e===epoch&&seq===stockEpoch;
+      contents.replaceChildren(E('h2',u.get(id).name+' · '+id));
+      if(!R.local){
+        const candidate=section('종목 발굴 검토 근거');contents.append(candidate);
+        void showStockCandidate(candidate,id,getCandidates,current);
+      }
+      const core=E('div',null,'domain-grid');
+      core.id='stock-core';core.append(note('QTY 자료 조회 중'));contents.append(core);
+      R.read('stock',id).then(o=>{if(current())stockCore(core,o,id);})
+        .catch(err=>{if(current())fail(core,R.message(err));});
+      for(const [key,title] of Object.entries(titles)){
+        const card=section(title),body=E('div');card.append(body);contents.append(card);
+        R.read(key,id).then(o=>{
+          if(!current())return;
+          if(o.mode==='public'&&Object.hasOwn(o.payload,'portfolio_account'))throw Error('BAD_PUBLICATION');
+          extra(key,card,o.payload,id,o.mode);
+        }).catch(err=>{if(current())fail(body,R.message(err));});
+      }
+    }
+    input.oninput=()=>{
+      const q=input.value.trim().toUpperCase();results.replaceChildren();
+      if(!q)return;
+      const matches=[...u].filter(([id,v])=>id.toUpperCase().includes(q)||v.name.toUpperCase().includes(q));
+      for(const [id,v] of matches.slice(0,40)){
+        const button=E('button',v.name+' · '+id);button.type='button';button.onclick=()=>choose(id);results.append(button);
+      }
+      if(!results.children.length)results.append(note('일치하는 종목 없음'));
+    };
+    if(R.id(requested)&&u.has(requested))choose(requested);else contents.append(note('종목을 선택하세요.'));
+  }catch(err){
+    if(e===epoch){fail(results,R.message(err));input.disabled=true;status.textContent='종목 자료 미연결';}
+  }
+}
 async function portfolio(e){const h=section('실제 보유 현황');host.append(h);if(!R.local){h.append(note('실계좌·거래정보는 비공개입니다. 홈페이지는 개인 PC를 호출하지 않습니다.'));status.textContent='로컬 전용 · 공개 제외';return;}try{const o=await R.read('account');if(e!==epoch)return;const p=o.payload;if(p?.holdings?.status!=='AVAILABLE'||!Array.isArray(p.holdings.positions))throw Error('BAD_PAYLOAD');let u;try{u=await loadUniverse()}catch(_){u=new Map()}if(e!==epoch)return;h.append(note('계좌 원천 기록일 '+str(p.as_of)+' · 실시간 가격과 구분'),table(['보유 종목','수량','평균단가'],p.holdings.positions.map(r=>[R.id(r.identifier)?linkStock(r.identifier,(u.get(r.identifier)?.name||'종목명 미확인')+' · '+r.identifier):'식별자 미확인',num(r.quantity)?fmt(r.quantity)+'주':'미확인',num(r.average_cost)?fmt(r.average_cost)+'원':'미확인'])));status.textContent='QTY 계좌 조회 · 로컬 전용';}catch(err){if(e===epoch)h.append(note(R.message(err)));}const p=section('시장 대비 성과'),period=select('관측기간',[['60','60거래일'],['120','120거래일'],['250','250거래일']]),body=E('div');p.append(period,body,note('현재 구성의 역사 관측과 실제 계좌 체결 성과는 서로 다릅니다.'));host.append(p);let seq=0;async function update(){const n=++seq;body.replaceChildren(note('조회 중'));try{const o=await R.read('relative',period.value);if(e!==epoch||n!==seq)return;const d=o.payload;if(!Array.isArray(d.rows)||d.period!==period.value)throw Error('BAD_PAYLOAD');body.replaceChildren(note('원천 상태 '+str(d.status)+' · 계좌일 '+str(d.account_as_of)+' · 저장 가격일 '+str(d.end_date)),table(['종목','원천 관측 상태'],d.rows.map(r=>[str(r.name)+' · '+str(r.code),str(r.status)])));const dl=E('details');dl.append(E('summary','QTY 상대성과 원문'),E('pre',JSON.stringify(d,null,2),'domain-raw'));body.append(dl);}catch(err){if(e===epoch&&n===seq)fail(body,R.message(err))}}period.onchange=update;void update();}
 async function operations(e){const x=section('QTY 운영 상태');host.append(x);if(!R.local){x.append(note('운영 로그·서버 제어·Daily Updater는 로컬 전용입니다. 공개 사이트에서는 호출·제어하지 않습니다.'));status.textContent='로컬 전용 · 공개 제외';return;}const parts=[['health','서버 상태'],['progress','Daily Updater 진행 상태'],['operations','데이터 상태 및 지도']];for(const [key,label] of parts){const c=section(label),body=E('div');c.append(body);host.append(c);R.read(key).then(o=>{if(e!==epoch)return;const p=o.payload;if(key==='operations'){if(p.status!=='OBSERVATION_AVAILABLE_NOT_FULL_PARITY'||!Array.isArray(p.data?.assets))throw Error('BAD_PAYLOAD');body.append(note('등록 자산 '+p.data.assets.length+'개 · '+p.status+' · 전체 정합성 인증 아님'),table(['데이터','분야','역할','관측 상태'],p.data.assets.map(a=>[str(a.logical_data||a.asset_id),str(a.domain),str(a.qty_role),str(a.status)])));}else{body.append(note('기존 QTY 원천 상태 '+str(p.status)));const dl=E('details');dl.append(E('summary','상태 원문'),E('pre',JSON.stringify(p,null,2),'domain-raw'));body.append(dl);}status.textContent='QTY 운영 자료 조회 · 로컬 전용'}).catch(err=>{if(e===epoch)fail(body,R.message(err))});}}
 function route(){const e=++epoch;stockEpoch++;const raw=location.hash.slice(1),[v,q]=raw.split('?'),view=Object.hasOwn(titles,v)?v:'discovery',id=new URLSearchParams(q||'').get('identifier');host.replaceChildren();by('domain-title').textContent=titles[view];status.textContent='조회 중';for(const a of document.querySelectorAll('[data-view-link]')){if(a.dataset.viewLink===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}if(view==='discovery')void discovery(e);if(view==='stock')void stock(e,id);if(view==='portfolio')void portfolio(e);if(view==='operations')void operations(e);}
