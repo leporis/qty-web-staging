@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BLOCK = re.compile(r'<!-- QTY_STRUCTURED_DATA_BEGIN -->(.*?)<!-- QTY_STRUCTURED_DATA_END -->',re.S)
-TYPES = {'PRE_MARKET':'장전','POST_MARKET':'장마감','INTRADAY':'장중','INTRADAY_MOMENTUM':'섹터 모멘텀'}
+TYPES = {'PRE_MARKET':'장전','POST_MARKET':'장마감','INTRADAY':'장중','INTRADAY_MOMENTUM':'섹터 모멘텀','NIGHT':'야간'}
 
 def require(ok, message):
     if not ok:
@@ -40,12 +40,16 @@ def entry(source, filename, post, universe, reviewed_terms):
             require(not reviewed_terms,'Reviewed term absent from public excerpt')
             continue
         sectors.setdefault(idx,[]).append(term)
+    # Prefer complete QTY names when multiple listed names overlap in the passage.
+    names = {row['name'] for row in universe.values() if isinstance(row.get('name'),str) and row['name']}
+    matcher = re.compile('|'.join(re.escape(name) for name in sorted(names,key=lambda n:(-len(n),n)))) if names else None
+    mentioned = {m.group() for passage in paras for m in matcher.finditer(passage)} if matcher else set()
     stocks = []
     for row in item['stocks']:
         code,name = row.get('identifier'),row.get('name')
         if not isinstance(code,str) or not re.fullmatch('[0-9A-Z]{6}',code) or not isinstance(name,str) or not name:
             continue
-        if universe.get(code,{}).get('name')==name and any(name in p for p in paras) and [code,name] not in stocks:
+        if universe.get(code,{}).get('name')==name and name in mentioned and [code,name] not in stocks:
             stocks.append([code,name])
     return {'sha256':hashlib.sha256(post['body'].encode()).hexdigest(),'title':post['title'],
             'sectors':[[i,names] for i,names in sorted(sectors.items())],'stocks':stocks}
