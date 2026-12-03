@@ -14,7 +14,16 @@ async function read(key,value){
  const path=local?s.path+(s.parameter?'?'+s.parameter+'='+encodeURIComponent(value):''):s.folder?s.folder+'/'+encodeURIComponent(value)+'.json':s.file;
  if(!path)fail('BAD_KEY');const u=new URL(path,document.baseURI);if(u.origin!==location.origin)fail('BAD_KEY');
  let r;try{r=await fetch(u.href,{method:'GET',credentials:'same-origin',redirect:'error',cache:'no-store',headers:{Accept:'application/json'},signal:AbortSignal.timeout(15000)})}catch(_){fail('READ_FAILED')}
- if(!r.ok)fail(!local&&r.status===404?'NO_PUBLICATION':'READ_FAILED');let o;try{o=await r.json()}catch(_){fail('BAD_PAYLOAD')}
+ if(!r.ok)fail(!local&&r.status===404?'NO_PUBLICATION':'READ_FAILED');
+ let o;
+ if(!local&&key==='market'){
+  const contract=window.QTYMarketPublication;
+  if(!contract)fail('BAD_PUBLICATION');
+  try{o=contract.strictJSON(await r.text())}catch(_){fail('BAD_PAYLOAD')}
+  try{contract.validateEnvelope(o)}catch(_){fail('BAD_PUBLICATION')}
+ }else{
+  try{o=await r.json()}catch(_){fail('BAD_PAYLOAD')}
+ }
  if(!object(o))fail('BAD_PAYLOAD');
  if(local){return {mode:'local',payload:o};}
  // The projection is not an independent source; producer must explicitly authorize the exact QTY response and scope.

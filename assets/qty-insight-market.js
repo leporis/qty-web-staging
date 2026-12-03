@@ -8,7 +8,7 @@ const fmt=(v,n=0)=>num(v)?v.toLocaleString('ko-KR',{maximumFractionDigits:n,mini
 const sign=(v,n=2,suffix='')=>num(v)?(v>0?'+':'')+fmt(v,n)+suffix:'미확인';
 const tone=v=>!num(v)||v===0?'':v>0?'pos':'neg';
 const txt=(v,def='미확인')=>typeof v==='string'&&v.trim()?v:def;
-let epoch=0;
+let epoch=0,lastPublicStamp=null;
 function contract(x){return x&&x.contract==='QTY_MARKET_CONTEXT_READ_ONLY_V1'&&x.automatic_action===false&&x.order_execution===false&&x.status==='VALUE'&&x.domains&&typeof x.domains==='object';}
 function table(headers,rows){const wrap=el('div','insight-table-wrap'),t=el('table'),head=t.createTHead().insertRow();for(const h of headers){const a=el('th','',h);a.scope='col';head.append(a)}const b=t.createTBody();for(const row of rows){const tr=b.insertRow();for(const item of row){const td=tr.insertCell();if(item instanceof Node)td.append(item);else td.textContent=String(item)}}wrap.append(t);return wrap;}
 function signed(v,n=2,suffix=''){return el('span',tone(v),sign(v,n,suffix))}
@@ -33,13 +33,25 @@ function renderWide(w,q){const dest=by('wide');dest.replaceChildren();if(!wideOK
 function renderMarket(payload){const valid=contract(payload),x=valid?payload.domains:{};by('axes').replaceChildren(temperature(x.market_temperature),weather(x.macro_weather),road(x.market_wide),sentiment(x.market_wide));const {series,meta,history}=D.operationalIndexData(valid?payload:null);D.quoteBoard(by('quote-area'),series,valid?payload:null,history,meta);renderAmount(x.market_amount);renderWide(x.market_wide,valid?payload.market_wide_publication_quality:null);by('market-view').dataset.state=valid?'API_VALUE':'UNAVAILABLE';return valid;}
 // QTY API is the only computation authority. The web application does not contact a PC.
 async function refresh(){
- const current=++epoch,b=by('refresh');b.disabled=true;renderMarket(null);by('connection').textContent='시장 자료 조회 중';by('publication-meta').textContent='';
+ const current=++epoch,b=by('refresh');b.disabled=true;
+ if(!lastPublicStamp){renderMarket(null);by('publication-meta').textContent=''}
+ by('connection').textContent='시장 자료 조회 중';
  try{
   const result=await window.QTYInsightRead.read('market');if(current!==epoch)return;
   if(!contract(result.payload))throw Error('운영 시장 응답 계약 불일치');
   const native=result.payload.market_view_projection;const shown=native&&window.QTYInsightNativeMarket?.render(native);if(native&&!shown)throw Error('BAD_PUBLICATION');if(!shown)renderMarket(result.payload);by('connection').textContent=result.mode==='local'?'QTY API · 조회 전용':shown?'QTY 운영 화면 발행 자료 · 조회 전용':'공개 승인 자료 · 실시간 시세 아님';
+  lastPublicStamp=result.mode==='public'?result.published_at:null;
   by('publication-meta').textContent=result.mode==='local'?'각 원천 관측일을 별도 표시합니다.':'발행시각 '+result.published_at+' · '+result.source_note;
- }catch(e){if(current!==epoch)return;renderMarket(null);by('connection').textContent='미연결 · '+window.QTYInsightRead.message(e);by('publication-meta').textContent='자료 미제공은 시장 변화 없음이나 지표 0을 의미하지 않습니다.';}finally{if(current===epoch)b.disabled=false;}
+ }catch(e){
+  if(current!==epoch)return;
+  by('connection').textContent='미연결 · '+window.QTYInsightRead.message(e);
+  if(lastPublicStamp&&window.QTYInsightNativeMarket?.hasPublication()&&!by('qty-native-market').hidden){
+   by('publication-meta').textContent='직전 확인 자료 표시 · 발행시각 '+lastPublicStamp;
+  }else{
+   lastPublicStamp=null;renderMarket(null);
+   by('publication-meta').textContent='자료 미제공은 시장 변화 없음이나 지표 0을 의미하지 않습니다.';
+  }
+ }finally{if(current===epoch)b.disabled=false;}
 }
 by('refresh').onclick=refresh;window.QTYInsightMarketUI=Object.freeze({renderMarket});void refresh();
 })();
