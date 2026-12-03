@@ -123,7 +123,7 @@
     shockContextStatus=text(contextStatus||'검증 결과 없음');shockStatus=text(status||'미확인');
     updateSelectors();render();
   }
-  function mapOfficial(e){const k=e.event_type==='MARKET_HOLIDAY'?'C10':(e.event_type==='EARNINGS'?'C02':'C01');return {...e,calendar_type:k,_authority:'CALENDAR_OBSERVATION_STREAM_V3',_record_status:'OFFICIAL_CANONICAL'};}
+  function mapOfficial(e){const k=e.event_type==='MARKET_HOLIDAY'?'C10':(e.event_type==='EARNINGS'?'C02':'C01');return {...e,calendar_type:k,_authority:'CALENDAR_OBSERVATION_STREAM_V3',_record_status:'OFFICIAL_CANONICAL',_calendarRange:S.eventRange(e)};}
   /* C07: published public-source reference snapshot; never Calendar V3 canonical authority. */
   function mapIpo(r){
     if(!r||typeof r!=='object'||typeof r.id!=='string'||
@@ -256,7 +256,7 @@
   function openDetails(e){
     if(e.calendar_type==='C06'&&e._shock){openShockDetails(e);return;}
     detail.replaceChildren();detail.append(el('h3','',e.title||e.name||'제목 미확인'));
-    const rows=[['유형',typeName(e.calendar_type)],['권한',e._record_status==='C02_C03_SOURCE_REFERENCE_NOT_CANONICAL'?'공식 결과·공시 근거 확인 · 참고 표시 · QTY 정본 미발행':e._record_status==='C01_OFFICIAL_SCHEDULE_REFERENCE_NOT_CANONICAL'?'공식 발표기관 일정 · QTY 정본 미발행 · 실제 개최/발표 여부 미확인':e.calendar_type==='C07'?(e._record_status==='C07_MEDIA_ESTIMATE_NOT_CONFIRMED'?'언론 예상 · 확정 아님 · 정본 미발행':e._record_status==='C07_OFFICIAL_SCHEDULED_NOT_ACTUAL'?'거래소 공식 발표 예정일 · 실제 거래 개시 미확인 · QTY 정본 미발행':'공식 원천 근거 확인 · 참고 자료 · QTY 정본 미발행'):(e._record_status==='C04_KRX_DOCUMENT_DATE_REFERENCE_ONLY'?'KRX 원문에 적힌 공식 사건일 · 참고 표시 · 전체 사건 미포함 · Calendar V3 미발행':e._record_status==='C05_RESEARCH_OBSERVATION_NOT_THEME_EVENT'?'연구 기록의 관측·표기일 · 테마 최초 발생/약화/소멸 확정 아님 · 정본 미발행':e._record_status==='REFERENCE_ONLY_NOT_CANONICAL_EVENT'?'참고 일정 · 공식 확정 아님':'발행된 공식 일정 정본')],['날짜',itemDay(e)||'확인 불가'],['대상 종목',e.identifier||'미기재'],['원천',e.source_id||'미확인'],['세부 유형',e.event_type||'미확인'],['상태',e.status||'미확인'],['일정 기준시각',e.start_at||'확인 불가'],['현지 시간대',e.timezone||'미제공 · 날짜 또는 표기 시각만 사용'],['원천 공표시각',e.source_published_at||'미확인'],['최초 관측시각',e.observed_at||'미확인'],['발행 확인시각',e._published_at||'해당 이벤트에서 미제공'],['참고 설명',e.note||e.description||'제공되지 않음'],['C01 근거 확인 기준일',e.calendar_type==='C01'&&e._authority==='C01_OFFICIAL_SOURCE_SCHEDULE_REFERENCE_V1'?(e._verified_date||'미확인'):'해당 없음'],['원천 현지시각',e._source_local_datetime||'시간 미제공'],['한국시간 정확한 발표시각',e._kst_datetime||'시간 미제공 · 추정 금지'],['원천 행사 날짜 범위',e._full_range||'해당 없음'],['C07 원천 확인 기준일',e.calendar_type==='C07'?(e._verified_date||'미확인'):'해당 없음'],['날짜 해석',e._date_semantics||(e.calendar_type==='C07'?(e._date_semantics||'확인 불가'):'해당 원천 계약 적용')],['연구 기록 ID',e._research_id||'해당 없음'],['원문 확인 필드',e._verified_label||'해당 없음']];
+    const rows=[['유형',typeName(e.calendar_type)],['권한',e._record_status==='C02_C03_SOURCE_REFERENCE_NOT_CANONICAL'?'공식 결과·공시 근거 확인 · 참고 표시 · QTY 정본 미발행':e._record_status==='C01_OFFICIAL_SCHEDULE_REFERENCE_NOT_CANONICAL'?'공식 발표기관 일정 · QTY 정본 미발행 · 실제 개최/발표 여부 미확인':e.calendar_type==='C07'?(e._record_status==='C07_MEDIA_ESTIMATE_NOT_CONFIRMED'?'언론 예상 · 확정 아님 · 정본 미발행':e._record_status==='C07_OFFICIAL_SCHEDULED_NOT_ACTUAL'?'거래소 공식 발표 예정일 · 실제 거래 개시 미확인 · QTY 정본 미발행':'공식 원천 근거 확인 · 참고 자료 · QTY 정본 미발행'):(e._record_status==='C04_KRX_DOCUMENT_DATE_REFERENCE_ONLY'?'KRX 원문에 적힌 공식 사건일 · 참고 표시 · 전체 사건 미포함 · Calendar V3 미발행':e._record_status==='C05_RESEARCH_OBSERVATION_NOT_THEME_EVENT'?'연구 기록의 관측·표기일 · 테마 최초 발생/약화/소멸 확정 아님 · 정본 미발행':e._record_status==='REFERENCE_ONLY_NOT_CANONICAL_EVENT'?'참고 일정 · 공식 확정 아님':'발행된 공식 일정 정본')],['날짜',itemDay(e)||'확인 불가'],['대상 종목',e.identifier||'미기재'],['원천',e.source_id||'미확인'],['세부 유형',e.event_type||'미확인'],['상태',e.status||'미확인'],['일정 기준시각',e.start_at||'확인 불가'],['현지 시간대',e.timezone||'미제공 · 날짜 또는 표기 시각만 사용'],['원천 공표시각',e.source_published_at||'미확인'],['최초 관측시각',e.observed_at||'미확인'],['발행 확인시각',e._published_at||'해당 이벤트에서 미제공'],['참고 설명',e.note||e.description||'제공되지 않음'],['C01 근거 확인 기준일',e.calendar_type==='C01'&&e._authority==='C01_OFFICIAL_SOURCE_SCHEDULE_REFERENCE_V1'?(e._verified_date||'미확인'):'해당 없음'],['원천 현지시각',e._source_local_datetime||'시간 미제공'],['한국시간 정확한 발표시각',e._kst_datetime||'시간 미제공 · 추정 금지'],['원천 행사 날짜 범위',e._full_range||(e._record_status==='OFFICIAL_CANONICAL'&&e._calendarRange.end!==e._calendarRange.start?e._calendarRange.start+' ~ '+e._calendarRange.end:'미제공')],['C07 원천 확인 기준일',e.calendar_type==='C07'?(e._verified_date||'미확인'):'해당 없음'],['날짜 해석',e._date_semantics||(e.calendar_type==='C07'?(e._date_semantics||'확인 불가'):'해당 원천 계약 적용')],['연구 기록 ID',e._research_id||'해당 없음'],['원문 확인 필드',e._verified_label||'해당 없음']];
     for(const [k,v] of rows){const p=el('p','qcal-native-detail-row');p.append(el('strong','',k+' · '),document.createTextNode(text(v)));detail.append(p);}
     if(typeof e.source_url==='string'&&/^https:\/\//.test(e.source_url)){const a=el('a','','원천 열기 ↗');a.href=e.source_url;a.target='_blank';a.rel='noopener noreferrer';detail.append(a);}
     detail.hidden=false;
@@ -264,13 +264,28 @@
   function filtered(){return [...officialItems,...referenceItems,...ipoItems,...c01Items,...threeItems,...shockItems,...c04Refs,...c05Refs].filter(matches);}
   function render(){
     const key=ymd(year,month,1).slice(0,7);title.textContent=year+'년 '+month+'월';
-    const visible=filtered(),byDay=new Map();for(const e of visible){const d=itemDay(e);if(!d||!d.startsWith(key))continue;if(!byDay.has(d))byDay.set(d,[]);byDay.get(d).push(e);}
+    const monthStart=ymd(year,month,1),monthEnd=ymd(year,month,lastDay(year,month));
+    const byDay=new Map(),monthItems=[];
+    for(const e of filtered()){
+      // Reference sources already map each display date to a separate row.
+      const day=itemDay(e);
+      const range=e._record_status==='OFFICIAL_CANONICAL'?e._calendarRange:{start:day,end:day};
+      if(!day||!S.overlaps(range,monthStart,monthEnd))continue;
+      monthItems.push(e);
+      const first=range.start<monthStart?1:Number(range.start.slice(8));
+      const last=range.end>monthEnd?lastDay(year,month):Number(range.end.slice(8));
+      for(let d=first;d<=last;d++){
+        const date=ymd(year,month,d);
+        if(!byDay.has(date))byDay.set(date,[]);
+        byDay.get(date).push(e);
+      }
+    }
     grid.replaceChildren();for(const d of ['일','월','화','수','목','금','토'])grid.append(el('span','qcal-native-weekday',d));
     const offset=new Date(Date.UTC(year,month-1,1)).getUTCDay();
     const weekStart=new Date(Date.UTC(Number(selectedDay.slice(0,4)),Number(selectedDay.slice(5,7))-1,Number(selectedDay.slice(8,10))));weekStart.setUTCDate(weekStart.getUTCDate()-weekStart.getUTCDay());
     const weekEnd=new Date(weekStart);weekEnd.setUTCDate(weekEnd.getUTCDate()+6);
     const inWeek=d=>{const t=new Date(d+'T00:00:00Z');return t>=weekStart&&t<=weekEnd;};
-    if(viewMode==='month'){for(let i=0;i<offset;i++)grid.append(el('span','qcal-native-empty'));}
+    if(viewMode==='month'||(viewMode==='week'&&inWeek(monthStart))){for(let i=0;i<offset;i++)grid.append(el('span','qcal-native-empty'));}
     for(let d=1;d<=lastDay(year,month);d++){
       const date=ymd(year,month,d);if(viewMode==='week'&&!inWeek(date))continue;
       const events=byDay.get(date)||[];const b=el('button','qcal-native-day');b.type='button';b.dataset.date=date;
@@ -282,8 +297,11 @@
     }
     host.dataset.qcalView=viewMode;
     list.replaceChildren();
-    const selected=viewMode==='list'?[...byDay.values()].flat().sort((a,b)=>text(itemDay(a)).localeCompare(text(itemDay(b)))||text(a.title).localeCompare(text(b.title))):visible.filter(e=>itemDay(e)===selectedDay);
+    const selected=viewMode==='list'?monthItems.sort((a,b)=>text(itemDay(a)).localeCompare(text(itemDay(b)))||text(a.title).localeCompare(text(b.title))):(byDay.get(selectedDay)||[]);
     list.append(el('h3','',viewMode==='list'?key+' · 통합 일정 '+selected.length+'건':selectedDay+' · 통합 일정 '+selected.length+'건'));
+    if(viewMode==='week'&&(weekStart.toISOString().slice(0,10)<monthStart||weekEnd.toISOString().slice(0,10)>monthEnd)){
+      list.append(el('p','qcal-native-muted','이 주의 다른 달 날짜는 이전·다음 달에서 확인하세요.'));
+    }
     if(chosen.has('C07')&&ipoWatch.length){
       const d=el('details','qcal-ipo-watchlist');d.dataset.qcalIpoWatch='1';
       d.append(el('summary','','해외 주요 IPO 관찰 '+ipoWatch.length+'개사 · 날짜 미확정 / 달력 날짜에 임의 배치하지 않음'));
@@ -295,7 +313,7 @@
     if(viewMode==='list'&&selected.length>listingLimit){const b=el('button','qcal-uc-action','목록 '+Math.min(listingLimit,selected.length)+' / '+selected.length+'건 · 더 보기');b.type='button';b.addEventListener('click',()=>{listingLimit+=150;render();});list.append(b);}
     meta.textContent='공식 정본 ID: '+(published||'미확인')+' · 정본 최신성: '+(freshness||'UNVERIFIED')+' · 조회: '+(asOf||'미확인')+' / 참고 발행 ID: '+(refPublished||'미확인');
     const partial=refPartial?' · 일부만 조회됨':(refOffset>=refTotal?' · 참조 페이지 조회 완료':'');
-    uc.sourceStatus.textContent='공식 '+officialItems.length+'건'+(officialError?' · 공식 조회 실패: '+officialError:'')+' | 기업 참고 '+referenceItems.length+'/'+refTotal+'건'+partial+(refError?' · 참조 조회 제한: '+refError:'')+' | C01 공식 근거 '+c01SourceCount+'건 / 날짜표시 '+c01ProjectionCount+'건 · '+(c01Ready?'원천확인 '+c01AsOf:('조회 실패: '+(c01Error||'대기')))+' · QTY 정본 미발행 | C02·C03 기존 참고 항목 '+threeItems.length+'건 · '+(threeReady?'원천 확인 '+threeAsOf:('조회 실패: '+(threeError||'대기')))+' · QTY 정본 미발행 | C07 IPO 참고 '+ipoItems.length+'건 · '+(ipoReady?'원천확인 '+ipoAsOf:('조회 실패: '+(ipoError||'대기')))+' · QTY 정본 미발행 | C06 과거 급변동 '+shockItems.length+'건 ('+shockStatus+') · 전체 기록 아님 | C04 공식 공시 참고 '+c04Refs.length+'건 (일부, 전수 아님) · C05 테마 연구 관측 '+c05Refs.length+'건 (발생 미확정)'+(overlayErr?' · 참고 자료 오류: '+overlayErr:'')+' · Calendar V3 미발행';
+    uc.sourceStatus.textContent='공식 '+officialItems.length+'건'+(officialError?' · 공식 조회 실패: '+officialError:'')+' · 조회 시작일 전부터 이어진 일정은 발행 자료에 포함된 경우만 표시합니다. | 기업 참고 '+referenceItems.length+'/'+refTotal+'건'+partial+(refError?' · 참조 조회 제한: '+refError:'')+' | C01 공식 근거 '+c01SourceCount+'건 / 날짜표시 '+c01ProjectionCount+'건 · '+(c01Ready?'원천확인 '+c01AsOf:('조회 실패: '+(c01Error||'대기')))+' · QTY 정본 미발행 | C02·C03 기존 참고 항목 '+threeItems.length+'건 · '+(threeReady?'원천 확인 '+threeAsOf:('조회 실패: '+(threeError||'대기')))+' · QTY 정본 미발행 | C07 IPO 참고 '+ipoItems.length+'건 · '+(ipoReady?'원천확인 '+ipoAsOf:('조회 실패: '+(ipoError||'대기')))+' · QTY 정본 미발행 | C06 과거 급변동 '+shockItems.length+'건 ('+shockStatus+') · 전체 기록 아님 | C04 공식 공시 참고 '+c04Refs.length+'건 (일부, 전수 아님) · C05 테마 연구 관측 '+c05Refs.length+'건 (발생 미확정)'+(overlayErr?' · 참고 자료 오류: '+overlayErr:'')+' · Calendar V3 미발행';
     uc.more.hidden=refLoading||refOffset>=refTotal||!!refError;uc.more.disabled=refLoading;
   }
   async function loadReferencePages(pages,id){
