@@ -1,0 +1,250 @@
+{
+  "schema": "QTY_INSIGHT_PUBLIC_CALENDAR_V1",
+  "source_contract": "CALENDAR_OBSERVATION_STREAM_V3",
+  "publication_approved": true,
+  "published_at": "2026-12-03T13:39:39+09:00",
+  "coverage": {
+    "start": "2026-12-01",
+    "end": "2026-12-31"
+  },
+  "payload": {
+    "canonical": {
+      "as_of": "2026-12-03T04:37:06Z",
+      "contract_id": "CALENDAR_OBSERVATION_STREAM_V3",
+      "freshness": "UNVERIFIED_OBSERVED_ONLY_NOT_REALTIME",
+      "manifest_sha256": "aeadbede0988d4a1b263c23f09f365c38c0fdd71ec01a58b6af149ca4cccc553",
+      "publish_id": "a3b1cb89ef9660e39dc1eeb81a3f2eb83c4fc646229bf9178f3d834a53d8b83e"
+    },
+    "count": 12,
+    "items": [
+      {
+        "event_id": "2ecd5328-b3d1-4cd0-b94c-fdce650237c7",
+        "source_id": "BLS_RELEASES",
+        "event_type": "ECONOMIC_INDICATOR",
+        "title": "미국 Employment Situation",
+        "market": "US",
+        "start_at": "2026-12-04T22:30:00+09:00",
+        "end_at": null,
+        "all_day": false,
+        "status": "SCHEDULED",
+        "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm"
+      },
+      {
+        "event_id": "4d326d49-f317-442c-99d3-faad7172f9ec",
+        "source_id": "FED_FOMC",
+        "event_type": "CENTRAL_BANK",
+        "title": "FOMC 정례회의 · SEP",
+        "market": "US",
+        "start_at": "2026-12-08",
+        "end_at": "2026-12-09",
+        "all_day": true,
+        "status": "SCHEDULED",
+        "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+      },
+      {
+        "event_id": "88f3f74d-1a25-4f48-8ad8-c532eac016de",
+        "source_id": "BLS_RELEASES",
+        "event_type": "ECONOMIC_INDICATOR",
+        "title": "미국 Productivity and Costs",
+        "market": "US",
+        "start_at": "2026-12-08T22:30:00+09:00",
+        "end_at": null,
+        "all_day": false,
+        "status": "SCHEDULED",
+        "source_url": "https://www.bls.gov/schedule/news_release/prod2.htm"
+      },
+      {
+        "event_id": "66763f90-19d6-4053-9a6a-a2bea962fe91",
+        "source_id": "BLS_RELEASES",
+        "event_type": "ECONOMIC_INDICATOR",
+        "title": "미국 Consumer Price Index",
+        "market": "US",
+        "start_at": "2026-12-10T22:30:00+09:00",
+        "end_at": null,
+        "all_day": false,
+        "status": "SCHEDULED",
+        "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm"
+      },
+      {
+        "event_id": "b7e2fda2-d671-4a82-882f-3553414681bb",
+        "source_id": "BLS_RELEASES",
+        "event_type": "ECONOMIC_INDICATOR",
+        "title": "미국 Producer Price Index",
+        "market": "US",
+        "start_at": "2026-12-15T22:30:00+09:00",
+        "end_at": null,
+        "all_day": false,
+        "status": "SCHEDULED",
+        "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm"
+      },
+      {
+        "event_id": "881daf73-4b4a-4660-a1ee-e02ad1da8d4f",
+        "source_id": "ECB_GC",
+        "event_type": "CENTRAL_BANK",
+        "title": "ECB 통화정책회의 Day 1",
+        "market": "EU",
+        "start_at": "2026-12-16",
+        "end_at": null,
+        "all_day": true,
+        "status": "SCHEDULED",
+        "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+      },
+      {
+        "event_id": "3334e07c-3297-49fd-9730-1c21172352d1",
+        "source_id": "ECB_GC",
+        "event_type": "CENTRAL_BANK",
+        "title": "ECB 통화정책회의 Day 2 · 기자회견",
+        "market": "EU",
+        "start_at": "2026-12-17",
+        "end_at": null,
+        "all_day": true,
+        "status": "SCHEDULED",
+        "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+      },
+      {
+        "event_id": "5cd72e02-596f-4dc9-9ebd-5eea65c58db7",
+        "source_id": "BOJ_MPM",
+        "event_type": "CENTRAL_BANK",
+        "title": "BOJ 금융정책결정회의",
+        "market": "JP",
+        "start_at": "2026-12-17",
+        "end_at": "2026-12-18",
+        "all_day": true,
+        "status": "SCHEDULED",
+        "source_url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/"
+      },
+      {
+        "event_id": "75bd1e77-892e-4db3-8d0b-fd212324e12c",
+        "source_id": "BLS_RELEASES",
+        "event_type": "ECONOMIC_INDICATOR",
+        "title": "미국 U.S. Import and Export Price Indexes",
+        "market": "US",
+        "start_at": "2026-12-17T22:30:00+09:00",
+        "end_at": null,
+        "all_day": false,
+        "status": "SCHEDULED",
+        "source_url": "https://www.bls.gov/schedule/news_release/ximpim.htm"
+      },
+      {
+        "event_id": "b73a0d13-d0f8-4f0d-9ddc-3aa55f37c703",
+        "source_id": "BEA_RELEASES",
+        "event_type": "ECONOMIC_INDICATOR",
+        "title": "미국 개인소득·지출(PCE 포함) · 2026년 11월",
+        "market": "US",
+        "start_at": "2026-12-23T22:30:00+09:00",
+        "end_at": null,
+        "all_day": false,
+        "status": "SCHEDULED",
+        "source_url": "https://www.bea.gov/news/schedule/"
+      },
+      {
+        "event_id": "ec2db5b6-3a80-4927-8afd-75e851e16d51",
+        "source_id": "KRX_MARKET_HOLIDAY",
+        "event_type": "MARKET_HOLIDAY",
+        "title": "KRX 휴장일 · 성탄절",
+        "market": "KR",
+        "start_at": "2026-12-25",
+        "end_at": null,
+        "all_day": true,
+        "status": "CONFIRMED",
+        "source_url": "https://open.krx.co.kr/contents/MKD/01/0110/01100305/MKD01100305.jsp"
+      },
+      {
+        "event_id": "b3dfc11b-d7be-438f-94a8-51b6daa87ba6",
+        "source_id": "KRX_MARKET_HOLIDAY",
+        "event_type": "MARKET_HOLIDAY",
+        "title": "KRX 휴장일 · 연말휴장일",
+        "market": "KR",
+        "start_at": "2026-12-31",
+        "end_at": null,
+        "all_day": true,
+        "status": "CONFIRMED",
+        "source_url": "https://open.krx.co.kr/contents/MKD/01/0110/01100305/MKD01100305.jsp"
+      }
+    ],
+    "automatic_action": false,
+    "order_execution": false
+  },
+  "references": {
+    "c01": {
+      "publication_approved": true,
+      "payload": {
+        "schema": "QTY_C01_OFFICIAL_SCHEDULE_REFERENCE_V1",
+        "canonical_authority": false,
+        "auto_update": false,
+        "event_count": 4,
+        "verified_as_of_kst_date": "2026-12-03",
+        "events": [
+          {
+            "id": "BLS_HTML:EMPSIT:NOVEMBER_2026:2026-12-04",
+            "title": "미국 11월 고용동향",
+            "date_start": "2026-12-04",
+            "date_end": "2026-12-04",
+            "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+            "source_tier": "OFFICIAL_PRIMARY",
+            "event_status": "PENDING",
+            "time_precision": "EXACT_KST",
+            "kst_datetime": "2026-12-04T22:30:00+09:00",
+            "source_local_datetime": "2026-12-04T08:30:00-05:00",
+            "source_timezone": "America/New_York",
+            "source_id": "BLS_RELEASES",
+            "event_type": "ECONOMIC_INDICATOR",
+            "market": "US",
+            "canonical_event_id": "2ecd5328-b3d1-4cd0-b94c-fdce650237c7"
+          },
+          {
+            "id": "BLS_HTML:PROD2:THIRD_QUARTER_2026_R:2026-12-08",
+            "title": "미국 3분기 생산성·비용 수정치",
+            "date_start": "2026-12-08",
+            "date_end": "2026-12-08",
+            "source_url": "https://www.bls.gov/schedule/news_release/prod2.htm",
+            "source_tier": "OFFICIAL_PRIMARY",
+            "event_status": "PENDING",
+            "time_precision": "EXACT_KST",
+            "kst_datetime": "2026-12-08T22:30:00+09:00",
+            "source_local_datetime": "2026-12-08T08:30:00-05:00",
+            "source_timezone": "America/New_York",
+            "source_id": "BLS_RELEASES",
+            "event_type": "ECONOMIC_INDICATOR",
+            "market": "US",
+            "canonical_event_id": "88f3f74d-1a25-4f48-8ad8-c532eac016de"
+          },
+          {
+            "id": "BLS_HTML:PPI:NOVEMBER_2026:2026-12-15",
+            "title": "미국 11월 생산자물가지수",
+            "date_start": "2026-12-15",
+            "date_end": "2026-12-15",
+            "source_url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+            "source_tier": "OFFICIAL_PRIMARY",
+            "event_status": "PENDING",
+            "time_precision": "EXACT_KST",
+            "kst_datetime": "2026-12-15T22:30:00+09:00",
+            "source_local_datetime": "2026-12-15T08:30:00-05:00",
+            "source_timezone": "America/New_York",
+            "source_id": "BLS_RELEASES",
+            "event_type": "ECONOMIC_INDICATOR",
+            "market": "US",
+            "canonical_event_id": "b7e2fda2-d671-4a82-882f-3553414681bb"
+          },
+          {
+            "id": "BLS_HTML:XIMPIM:NOVEMBER_2026:2026-12-17",
+            "title": "미국 11월 수출입물가지수",
+            "date_start": "2026-12-17",
+            "date_end": "2026-12-17",
+            "source_url": "https://www.bls.gov/schedule/news_release/ximpim.htm",
+            "source_tier": "OFFICIAL_PRIMARY",
+            "event_status": "PENDING",
+            "time_precision": "EXACT_KST",
+            "kst_datetime": "2026-12-17T22:30:00+09:00",
+            "source_local_datetime": "2026-12-17T08:30:00-05:00",
+            "source_timezone": "America/New_York",
+            "source_id": "BLS_RELEASES",
+            "event_type": "ECONOMIC_INDICATOR",
+            "market": "US",
+            "canonical_event_id": "75bd1e77-892e-4db3-8d0b-fd212324e12c"
+          }
+        ]
+      }
+    }
+  }
+}
