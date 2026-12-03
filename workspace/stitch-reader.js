@@ -74,6 +74,52 @@
   const sampleFlow = block('Fear & Greed Dial').parentElement;
   sampleFlow.style.display = 'none';
   const showFlow = window.QTYInsightBriefingFlow.connect(flowHost);
+  const sectorRefs=document.createElement('div'),stockRefs=document.createElement('div');
+  sectorRefs.id='briefing-sector-references';stockRefs.id='briefing-stock-references';
+  block('Row 1').parentElement.after(sectorRefs);
+  block('Stock 1').parentElement.after(stockRefs);
+  let pendingReferences;
+  function referenceIndex(){
+    if(!pendingReferences)pendingReferences=fetchJSON('briefing-references.json').catch(error=>{
+      pendingReferences=null;throw error;
+    });
+    return pendingReferences;
+  }
+  let referenceRequest=0;
+  async function showReferences(post){
+    const request=++referenceRequest;
+    sectorRefs.replaceChildren();stockRefs.replaceChildren();
+    try{
+      const index=await referenceIndex(),ref=index[post.id];
+      if(!ref||ref.title!==post.title)return;
+      const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(post.body));
+      const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+      if(request!==referenceRequest||selected!==post||hash!==ref.sha256)return;
+      const paras=paragraphs(post).map(p=>p.replace(/\[[^\]]+\]\([^)]+\)/g,'').trim());
+      const sectors=document.createDocumentFragment(),stocks=document.createDocumentFragment();
+      for(const [position,names] of ref.sectors){
+        const passage=paras[position];
+        if(!Number.isInteger(position)||!passage||!Array.isArray(names)||!names.length||
+          !names.every(n=>typeof n==='string'&&n.length&&passage.includes(n)))return;
+        const item=document.createElement('details'),title=document.createElement('summary'),body=document.createElement('p');
+        title.textContent=names.join(' · ');body.textContent=passage.replace(/(?:\s*·\s*)+$/,'').trim();
+        item.append(title,body);sectors.append(item);
+      }
+      for(const [code,name] of ref.stocks){
+        if(typeof code!=='string'||!/^[0-9A-Z]{6}$/.test(code)||typeof name!=='string'||!name||!paras.some(p=>p.includes(name)))return;
+        const link=document.createElement('a');
+        link.href='analysis.html#stock?identifier='+encodeURIComponent(code);link.textContent=name;stocks.append(link);
+      }
+      if(sectors.childNodes.length){
+        showRows('Row ',0,5);nodes[168].nodeValue='공개 원문 발췌';sectorRefs.append(sectors);
+      }
+      if(stocks.childNodes.length){
+        showRows('Stock ',0,5);nodes[195].nodeValue='브리핑 언급 종목';stockRefs.append(stocks);
+      }else{
+        nodes[199].nodeValue='공개 본문과 대조된 종목 없음';nodes[201].nodeValue='';
+      }
+    }catch(_){/* Keep the per-issue source-unavailable display. */}
+  }
   function render(){
    const v=data();common(v);const day=dateOf(selected),today=posts.filter(p=>dateOf(p)===day),paras=paragraphs(selected);
    const selectedDetail=detailFor(selected);
@@ -97,11 +143,11 @@
    filter.value=feedFilter;filter.onchange=()=>{feedFilter=filter.value;feedPage=0;render()};prevBtn.disabled=feedPage===0;nextBtn.disabled=feedPage+1>=totalPages;prevBtn.onclick=()=>{feedPage--;render()};nextBtn.onclick=()=>{feedPage++;render()};pageText.textContent=visible.length?`${feedPage*4+1}–${feedPage*4+rows.length} / ${visible.length}건`:'선택 유형의 발행 원문 0건';allLink.href=detailFor(selected);
    unverified.replaceChildren();if(catalog.excluded){unverified.append(document.createTextNode('날짜·시각 또는 식별자 미확인 원문 '+catalog.excluded+'건 · '));const l=document.createElement('a');l.href='../briefings/';l.textContent='전체 게시판';unverified.append(l)}
    const prev=posts.filter(p=>dateOf(p)<day);put(v,148,'이전 브리핑',prev[0]?dateOf(prev[0]):'');for(const [j,idx] of [151,160].entries()){if(prev[j]){put(v,idx,prev[j].category,clock(prev[j]),clip(paragraphs(prev[j])[0],180));click(block(j?'Morning Theme':'US Close'),()=>select(prev[j]))}}
-   // Public posts have no QTY structured fields. Keep their original text; do not synthesize a stock or sector list.
+   // Start each issue with its own fallback while checking the published excerpt.
    put(v,167,'업종 · 테마 동향','구조화 자료 미연결');put(v,169,'','구조화 업종·테마 자료 미제공','원문에서 관련 내용을 확인하세요.');showRows('Row ',1,5);
    put(v,195,'종목 동향','원문 보기');action(196,()=>openText(selected));put(v,198,'','구조화 종목 자료 미제공','','원문에서 관련 내용을 확인하세요.');showRows('Stock ',1,5);
    for(const k of ['Row 1','Stock 1'])disableDecoration(block(k)?.querySelector('.absolute'));
-   put(v,229,'주요 경제지표 일정','공개 발행 기준');apply(v);showRows('Event ',0,4);
+   put(v,229,'주요 경제지표 일정','공개 발행 기준');apply(v);showRows('Event ',0,4);void showReferences(selected);
    const cal=block('Economic Calendar');if(window.QTYInsightEconomic)window.QTYInsightEconomic.panel(cal,day);else nodes[230].nodeValue='공개 일정 연결 불가';
   }
   addEventListener('hashchange',fromHash);fromHash()
