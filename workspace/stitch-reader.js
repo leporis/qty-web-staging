@@ -52,6 +52,10 @@
   const filter=document.createElement('select');filter.setAttribute('aria-label','브리핑 유형');for(const c of categories){const o=document.createElement('option');o.value=o.textContent=c;filter.append(o)}
   const prevBtn=document.createElement('button'),nextBtn=document.createElement('button'),pageText=document.createElement('span'),allLink=document.createElement('a'),unverified=document.createElement('span');prevBtn.type=nextBtn.type='button';prevBtn.textContent='이전';nextBtn.textContent='다음';pageText.setAttribute('aria-live','polite');allLink.textContent='선택 회차 원문';unverified.className='qtyi-feed-note';controls.append(filter,prevBtn,pageText,nextBtn,allLink,unverified);
   const first=block('Feed Item 1');if(!first)throw Error('기존 브리핑 목록 호스트 없음');first.parentElement.after(controls);
+  const flowHost = block('Sentiment & Order Flow Matrix');
+  const sampleFlow = block('Fear & Greed Dial').parentElement;
+  sampleFlow.style.display = 'none';
+  const showFlow = window.QTYInsightBriefingFlow.connect(flowHost);
   function render(){
    const v=data();common(v);const day=dateOf(selected),today=posts.filter(p=>dateOf(p)===day),paras=paragraphs(selected),select=p=>{if(p){const changed=dateOf(p)!==day;selected=p;if(changed){feedPage=0;feedFilter='전체'}history.replaceState(null,'','#post='+encodeURIComponent(p.id));render()}};
    put(v,43,day,new Intl.DateTimeFormat('ko-KR',{weekday:'long',timeZone:'UTC'}).format(new Date(day+'T00:00:00Z')));copy(v,46,47,48,50,54,56);
@@ -63,8 +67,8 @@
    // Do not label arbitrary prose as a structured market, theme or stock observation.
    put(v,84,selected.category,'공개 원문',clock(selected)+' KST','원문 보기',selected.title,clip(paras[0],300));action(87,()=>openText(selected));
    for(let j=0;j<3;j++)put(v,90+2*j,'본문 발췌 '+(j+1),paras[j+1]?clip(paras[j+1]):'추가 문단 없음');
-   put(v,96,'투자심리 · 투자자별 수급','구조화 자료 미연결','—','','투자심리 지표','수치 미제공','');disableDecoration(block('Fear & Greed').querySelector('[stroke-dasharray]'));
-   ['외국인','기관','개인'].forEach((n,j)=>put(v,103+j*4,n,'','—','구조화 수급 미제공'));
+   put(v,96,'투자심리 · 투자자별 수급');
+   showFlow(selected.title);
    // Keep all dated public posts reachable, rather than silently dropping the fifth and later entries.
    const visible=today.filter(p=>feedFilter==='전체'||p.category===feedFilter),totalPages=Math.max(1,Math.ceil(visible.length/4));feedPage=Math.max(0,Math.min(feedPage,totalPages-1));
    put(v,116,'회차별 브리핑',today.length+'건','전체','장전','장중','섹터 모멘텀');for(const [j,c] of ['전체','장전','장중','섹터 모멘텀'].entries()){action(118+j,()=>{feedFilter=c;feedPage=0;render()});parent(118+j).setAttribute('aria-pressed',String(feedFilter===c));}

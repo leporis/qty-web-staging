@@ -1,3 +1,35 @@
+/* Render the node vocabulary accepted by QTYMarketPublication. */
+(() => {
+  'use strict';
+  const styles = {tone:'color', bg:'backgroundColor', border:'borderColor', size:'fontSize', weight:'fontWeight', align:'textAlign'};
+  function build(node, onAction, inSvg) {
+    if (typeof node === 'string') return document.createTextNode(node);
+    const svg = inSvg || node.tag === 'svg';
+    const element = svg ? document.createElementNS('http://www.w3.org/2000/svg', node.tag) : document.createElement(node.tag);
+    for (const [key, value] of Object.entries(node.attrs)) {
+      if (!svg && ['layout', 'cols', 'card'].includes(key)) {
+        element.dataset[key] = value;
+      } else if (!svg && Object.hasOwn(styles, key)) {
+        element.style[styles[key]] = key === 'size' ? value + 'px' : value;
+      } else if (!svg && key === 'action') {
+        element.type = 'button';
+        if (onAction) element.addEventListener('click', () => onAction(value));
+        else element.disabled = true;
+      } else {
+        element.setAttribute(key, value);
+      }
+    }
+    for (const child of node.children) element.append(build(child, onAction, svg));
+    return element;
+  }
+  window.QTYInsightMarketNodes = Object.freeze({
+    append(parent, nodes, onAction) {
+      for (const node of nodes) parent.append(build(node, onAction, false));
+      return parent;
+    }
+  });
+})();
+
 /* Render only validated, non-executable QTY native view nodes. Market calculations stay in QTY. */
 (()=>{'use strict';
  const C=window.QTYMarketPublication,root=document.getElementById('market-view');if(!root||!C)return;
@@ -5,9 +37,12 @@
  const native=E('section','qty-native-market');native.hidden=true;native.id='qty-native-market';root.after(native);
  let active='summary',selectedQuote=null,publication=null,briefEpoch=0;
  const tabs=[['summary','시장 요약'],['temperature','🌡️ 시장 온도'],['weather','🌤️ 매크로 날씨'],['road','🛣️ 노면 상태'],['briefing','브리핑·모멘텀']];
- const SVG='http://www.w3.org/2000/svg';
- function build(n,sv=false){if(typeof n==='string')return document.createTextNode(n);const svg=sv||n.tag==='svg',el=svg?document.createElementNS(SVG,n.tag):E(n.tag);if(!svg){for(const [k,v] of Object.entries(n.attrs)){if(['layout','cols','card'].includes(k))el.dataset[k]=v;else if(k==='tone')el.style.color=v;else if(k==='bg')el.style.backgroundColor=v;else if(k==='border')el.style.borderColor=v;else if(k==='size')el.style.fontSize=v+'px';else if(k==='weight')el.style.fontWeight=v;else if(k==='align')el.style.textAlign=v;else if(k==='action'){el.type='button';el.addEventListener('click',()=>{if(v==='legacy'){const d=native.querySelector('[data-native-legacy]');if(d){d.open=!d.open;d.scrollIntoView({block:'nearest'})}}else select(v)})}else el.setAttribute(k,v)}}else for(const [k,v] of Object.entries(n.attrs))el.setAttribute(k,v);for(const c of n.children)el.append(build(c,svg));return el}
- const append=(e,nodes)=>{for(const n of nodes)e.append(build(n));return e};
+ function marketAction(action) {
+  if (action !== 'legacy') { select(action); return; }
+  const detail = native.querySelector('[data-native-legacy]');
+  if (detail) { detail.open = !detail.open; detail.scrollIntoView({block:'nearest'}); }
+ }
+ const append = (parent, nodes) => window.QTYInsightMarketNodes.append(parent, nodes, marketAction);
  function quotes(){const p=publication,box=E('section','home-panel qty-native-quotes'),h=E('h2','','주요 시장 현황');box.append(h);const strip=E('div','qty-native-quote-strip'),body=E('div','qty-native-quote-body');let k=p.quotes.some(q=>q.key===selectedQuote)?selectedQuote:p.initial_quote;
  function choose(q){selectedQuote=q.key;for(const b of strip.children)b.setAttribute('aria-pressed',String(b.dataset.key===q.key));body.replaceChildren();append(body,q.body);body.dataset.sourceDate=q.asof||'';body.dataset.nativeStatus=q.status}
  for(const q of p.quotes){const b=E('button','qty-native-quote-button');b.type='button';b.dataset.key=q.key;b.setAttribute('aria-label',q.label+' 상세 차트');append(b,q.card);b.onclick=()=>choose(q);strip.append(b)}box.append(strip,body);choose(p.quotes.find(q=>q.key===k));return box}
