@@ -35,14 +35,8 @@
  const C=window.QTYMarketPublication,root=document.getElementById('market-view');if(!root||!C)return;
  const E=(tag,cls,s)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(s!==undefined)e.textContent=s;return e};
  const native=E('section','qty-native-market');native.hidden=true;native.id='qty-native-market';root.after(native);
- let active='summary',selectedQuote=null,publication=null,briefEpoch=0;
- const tabs=[['summary','시장 요약'],['temperature','🌡️ 시장 온도'],['weather','🌤️ 매크로 날씨'],['road','🛣️ 노면 상태'],['briefing','브리핑·모멘텀']];
- function marketAction(action) {
-  if (action !== 'legacy') { select(action); return; }
-  const detail = native.querySelector('[data-native-legacy]');
-  if (detail) { detail.open = !detail.open; detail.scrollIntoView({block:'nearest'}); }
- }
- const append = (parent, nodes) => window.QTYInsightMarketNodes.append(parent, nodes, marketAction);
+ let selectedQuote=null,publication=null;
+ const append = (parent, nodes) => window.QTYInsightMarketNodes.append(parent, nodes, null);
  // Compact only the reviewed quote shapes. Preserve other shapes and unavailable-state explanations.
  const nodeText=n=>typeof n==='string'?n:(n?.children||[]).map(nodeText).join('');
  function quoteCard(button,q){
@@ -65,13 +59,44 @@
   const panel=body.lastElementChild;panel.classList.add('qty-native-quote-chart');panel.title=detail;
   return body;
  }
- function quotes(){const p=publication,box=E('section','home-panel qty-native-quotes'),h=E('h2','','주요 시장 현황');box.append(h);const strip=E('div','qty-native-quote-strip'),body=E('div','qty-native-quote-body');let k=p.quotes.some(q=>q.key===selectedQuote)?selectedQuote:p.initial_quote;
- function choose(q){selectedQuote=q.key;for(const b of strip.children)b.setAttribute('aria-pressed',String(b.dataset.key===q.key));body.replaceChildren();quoteBody(body,q);body.dataset.sourceDate=q.asof||'';body.dataset.nativeStatus=q.status}
- for(const q of p.quotes){const b=E('button','qty-native-quote-button');b.type='button';b.dataset.key=q.key;b.setAttribute('aria-label',q.label+' 상세 차트');quoteCard(b,q);b.onclick=()=>choose(q);strip.append(b)}box.append(strip,body);choose(p.quotes.find(q=>q.key===k));return box}
- async function brief(host,full){const ticket=++briefEpoch;host.append(E('h2','','시장 브리핑'),E('p','home-note','공개 브리핑 확인 중'));try{const r=await fetch('../briefings/posts.json',{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw Error();const data=await r.json();if(ticket!==briefEpoch||!host.isConnected)return;if(!Array.isArray(data))throw Error();const names=['장전','장중','섹터 모멘텀','장마감','야간'];const list=data.filter(x=>typeof x?.title==='string'&&typeof x?.body==='string'&&typeof x?.id==='string'&&names.includes(x.category)).sort((a,b)=>b.title.localeCompare(a.title));host.replaceChildren(E('h2','','시장 브리핑'));const bar=E('div','qty-native-tabs'),content=E('div','qty-native-brief-content');function choose(kind){for(const b of bar.children)b.setAttribute('aria-pressed',String(b.dataset.kind===kind));content.replaceChildren();const rows=list.filter(x=>x.category===kind).slice(0,full?12:1);if(!rows.length){content.append(E('p','home-note','공개 발행 자료 없음'));return}for(const p of rows){const block=E('article','qty-native-brief-item');block.append(E('strong','',p.title),E('p','',p.body.split(/\n\s*\n/).slice(0,3).join('\n\n')));const a=E('a','','브리핑 원문 보기');a.href='briefing-detail.html#'+encodeURIComponent(p.id);block.append(a);content.append(block)}}for(const k of names){const b=E('button','',k==='섹터 모멘텀'?'장중 모멘텀':k);b.type='button';b.dataset.kind=k;b.onclick=()=>choose(k);bar.append(b)}host.append(bar,content);choose(list[0]?.category||names[0]);}catch(_){if(ticket===briefEpoch&&host.isConnected)host.replaceChildren(E('h2','','시장 브리핑'),E('p','home-note','공개 브리핑 자료를 확인할 수 없습니다.'))}}
- function select(k){if(!publication)return;active=k;briefEpoch++;native.replaceChildren();const bar=E('div','qty-native-tabs');bar.setAttribute('role','tablist');bar.setAttribute('aria-label','시장 상세');for(const [key,label] of tabs){const b=E('button','',label);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(k===key||(k==='sentiment'&&key==='summary')));b.onclick=()=>select(key);bar.append(b)}native.append(bar);const pane=E('div','qty-native-pane');pane.setAttribute('role','tabpanel');native.append(pane);
- if(k==='summary'){pane.append(quotes());const b=E('section','home-panel');pane.append(b);void brief(b,false);append(pane,publication.views.summary);if(publication.views.legacy.length){const d=E('details','home-panel');d.dataset.nativeLegacy='';d.append(E('summary','','시장 원문·표 보기'));append(d,publication.views.legacy);pane.append(d)}const l=E('a','qty-native-calendar-link','증시 캘린더 보기');l.href='calendar.html';pane.append(l)}else if(k==='briefing'){const b=E('section','home-panel');pane.append(b);void brief(b,true);const a=E('a','','전체 브리핑 게시판');a.href='../briefings/';pane.append(a)}else{const v=publication.views[k];if(v?.length)append(pane,v);else pane.append(E('p','home-note','해당 QTY 상세 자료 미발행'));const back=E('button','','시장 요약으로');back.type='button';back.onclick=()=>select('summary');pane.append(back)}if(publication.limitations.length){const d=E('details','home-note qty-native-limits');d.append(E('summary','','발행 범위와 자료 제한'));for(const t of publication.limitations)d.append(E('p','',t));native.append(d)}}
- function render(p){try{C.validateProjection(p);publication=p;root.hidden=true;native.hidden=false;select(active);return true}catch(_){native.hidden=true;root.hidden=false;return false}}
+ // Static, reviewed destinations. Never accept URLs from publication data.
+ const external=Object.freeze({
+  KOSPI:['TradingView','https://kr.tradingview.com/symbols/KRX-KOSPI/'],
+  KOSDAQ:['TradingView','https://kr.tradingview.com/symbols/KRX-KOSDAQ/'],
+  KOSPI200_FUTURES:['Investing.com','https://kr.investing.com/indices/korea-200-futures-chart','외부 연속선물은 QTY 근월물의 전환 기준과 다를 수 있습니다.'],
+  CREDIT_FINANCING:['금융투자협회','https://freesis.kofia.or.kr/stat/FreeSIS.do?parentDivId=MSIS10000000000000&serviceId=STATSCU0100000140','신용공여 잔고 추이에서 조회','통계'],
+  MARKET_TURNOVER:['KRX','https://data.krx.co.kr/','쉽게 보는 통계 → 주요 통계 → 주식 → 주요통계 추이','통계'],
+  SP500:['FRED','https://fred.stlouisfed.org/series/SP500'],
+  NASDAQCOM:['FRED','https://fred.stlouisfed.org/series/NASDAQCOM'],
+  DJIA:['FRED','https://fred.stlouisfed.org/series/DJIA'],
+  NASDAQSOX:['TradingView','https://kr.tradingview.com/symbols/NASDAQ-SOX/']
+ });
+ const groups=[['국내 증시',['KOSPI','KOSDAQ','KOSPI200_FUTURES','CREDIT_FINANCING','MARKET_TURNOVER']],['미국 증시',['SP500','NASDAQCOM','DJIA','NASDAQSOX']]];
+ function quotes(){
+  const p=publication,box=E('section','home-panel qty-native-quotes'),h=E('h2','','주요 시장 현황');box.append(h);
+  const board=E('div','qty-native-quote-groups'),body=E('div','qty-native-quote-body');
+  const k=p.quotes.some(q=>q.key===selectedQuote)?selectedQuote:p.initial_quote;
+  function choose(q){
+   selectedQuote=q.key;
+   for(const b of board.querySelectorAll('.qty-native-quote-button'))b.setAttribute('aria-pressed',String(b.dataset.key===q.key));
+   body.replaceChildren();quoteBody(body,q);body.dataset.sourceDate=q.asof||'';body.dataset.nativeStatus=q.status;
+   const dest=Object.hasOwn(external,q.key)?external[q.key]:null;
+   if(dest){
+    const foot=E('div','qty-native-history-footer'),a=E('a','qty-native-history-link',(dest[3]==='통계'?'장기 통계':'장기 차트')+' ↗ · '+dest[0]);
+    a.href=dest[1];a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',q.label+' '+a.textContent+' (새 탭)');
+    if(dest[2])foot.append(E('small','home-note',dest[2]));foot.append(a);body.append(foot);
+   }
+  }
+  const claimed=new Set(groups.flatMap(g=>g[1]));
+  for(const [label,keys] of [...groups,['기타 시장 지표',p.quotes.filter(q=>!claimed.has(q.key)).map(q=>q.key)]]){
+   const rows=keys.map(key=>p.quotes.find(q=>q.key===key)).filter(Boolean);if(!rows.length)continue;
+   const group=E('section','qty-native-quote-group'),strip=E('div','qty-native-quote-strip');group.append(E('h3','',label),strip);
+   for(const q of rows){const b=E('button','qty-native-quote-button');b.type='button';b.dataset.key=q.key;b.setAttribute('aria-label',q.label+' 상세 차트');quoteCard(b,q);b.onclick=()=>choose(q);strip.append(b)}
+   board.append(group);
+  }
+  box.append(board,body);choose(p.quotes.find(q=>q.key===k));return box;
+ }
+ function render(p){try{C.validateProjection(p);publication=p;root.hidden=true;native.hidden=false;native.replaceChildren(quotes());if(p.limitations.length){const d=E('details','home-note qty-native-limits');d.append(E('summary','','발행 범위와 자료 제한'));for(const t of p.limitations)d.append(E('p','',t));native.append(d)}return true}catch(_){native.hidden=true;root.hidden=false;return false}}
  function reset(){if(!publication){native.hidden=true;root.hidden=false;return}native.hidden=false;root.hidden=true}
  window.QTYInsightNativeMarket=Object.freeze({render,reset,hasPublication:()=>!!publication});
 })();

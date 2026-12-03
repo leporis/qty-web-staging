@@ -13,3 +13,16 @@
 .qty-native-quote-date{font-size:11px;color:var(--qtyi-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .qty-native-quote-button>svg{margin-top:auto}
 .qty-native-quote-chart{width:100%;min-width:0}
+
+/* Market-detail quote board only: no duplicate briefing or four-axis panels. */
+#market-view>.insight-section,#market-view>.insight-market-grid{display:none!important}
+.qty-native-quote-groups{display:grid;gap:12px;margin:10px 0 16px}
+.qty-native-quote-group h3{font-size:13px;font-weight:650;color:var(--qtyi-muted);margin:0 0 6px}
+.qty-native-quote-group .qty-native-quote-strip{grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));margin:0}
+.qty-native-quote-group .qty-native-quote-button{border-radius:8px;transition:background .15s,border-color .15s;min-height:100px}
+.qty-native-quote-group .qty-native-quote-button:hover{border-color:#94a3b8;background:#f8fafc}
+.qty-native-history-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px 16px;flex-wrap:wrap;border-top:1px solid var(--qtyi-border);padding-top:10px;margin-top:10px}
+.qty-native-history-footer small{flex:1 1 180px}
+.qty-native-history-link{font-size:12px;font-weight:650;color:#2563eb;text-decoration:none;white-space:normal}
+.qty-native-history-link:hover{text-decoration:underline}
+@media(max-width:720px){.qty-native-quote-group .qty-native-quote-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
